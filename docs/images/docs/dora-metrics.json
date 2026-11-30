@@ -1,21 +1,10 @@
 {
-  "generatedAt": "2026-11-25T11:59:12.503283Z",
+  "generatedAt": "2026-11-30T16:54:11.625747Z",
   "rangeWeeks": 12,
   "environments": [
     "production"
   ],
   "weeks": [
-    {
-      "week": "2026-08-31",
-      "deployments": 0,
-      "successfulDeployments": 0,
-      "failures": 0,
-      "changeFailureRate": null,
-      "leadTimeHours": null,
-      "leadTimeSamples": 0,
-      "restoreHours": null,
-      "restoreSamples": 0
-    },
     {
       "week": "2026-09-07",
       "deployments": 0,
@@ -132,6 +121,17 @@
       "successfulDeployments": 0,
       "failures": 0,
       "changeFailureRate": null,
+      "leadTimeHours": null,
+      "leadTimeSamples": 0,
+      "restoreHours": null,
+      "restoreSamples": 0
+    },
+    {
+      "week": "2026-11-23",
+      "deployments": 3,
+      "successfulDeployments": 1,
+      "failures": 2,
+      "changeFailureRate": 66.67,
       "leadTimeHours": null,
       "leadTimeSamples": 0,
       "restoreHours": null,
