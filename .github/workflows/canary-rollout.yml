@@ -59,12 +59,18 @@ jobs:
           ENV_VARS: ${{ inputs.env_vars }}
           FAULT_RATE: ${{ inputs.fault_rate }}
         run: |
-          # 롤백 기준점: 지금 트래픽을 받고 있는 리비전
-          stable=$(gcloud run services describe "$SERVICE" --region "$REGION" \
-            --format='value(status.latestReadyRevisionName)')
+          # 롤백 기준점: 지금 트래픽 100%를 받고 있는 리비전
+          # (최신 리비전이 트래픽을 받지 않는 리비전일 수 있으므로 latestReadyRevisionName을 쓰지 않는다)
+          stable=$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json \
+            | jq -r '[.status.traffic[] | select(.percent == 100) | .revisionName][0] // empty')
+          if [ -z "$stable" ]; then
+            echo "::error::트래픽 100%를 받는 리비전이 없습니다. 트래픽이 나뉘어 있으면 먼저 정리하세요."
+            exit 1
+          fi
           version=$(gcloud run revisions describe "$stable" --region "$REGION" \
             --format='value(metadata.labels.commit)')
-          version="${version:-unknown}-canary"
+          # 실행마다 다른 버전 문자열이어야 서비스 주소에서 카나리 응답을 구분할 수 있다
+          version="${version:-unknown}-canary${GITHUB_RUN_NUMBER}"
           echo "stable=$stable" >> "$GITHUB_OUTPUT"
           echo "안정 리비전: $stable"
 
@@ -181,27 +187,47 @@ jobs:
           URL: ${{ steps.prepare.outputs.url }}
           FAILED_STAGE: ${{ steps.rollout.outputs.failed_stage }}
         run: |
+          # 1) 사용자 영향부터 막는다: 트래픽 100%를 안정 리비전으로
           gcloud run services update-traffic "$SERVICE" --region "$REGION" \
             --to-revisions "$STABLE=100" --quiet
           gcloud run services update-traffic "$SERVICE" --region "$REGION" --remove-tags canary --quiet
-          # 실패한 리비전을 지워야 다음 일반 배포의 --to-latest가 안정 리비전을 가리킨다
-          gcloud run revisions delete "$CANARY" --region "$REGION" --quiet
-          gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-latest --quiet
 
-          serving=$(gcloud run services describe "$SERVICE" --region "$REGION" \
+          # 2) Cloud Run은 '가장 최근에 만든 리비전'을 지울 수 없고, 그대로 두면 다음 배포의
+          #    롤백 기준점이 실패한 카나리가 된다. 안정 리비전과 같은 설정으로 복구 리비전을 만들어
+          #    최신 리비전 자리를 되찾은 뒤 카나리를 지운다.
+          stable_env=$(gcloud run revisions describe "$STABLE" --region "$REGION" --format=json \
+            | jq -r '[.spec.containers[0].env[]? | "\(.name)=\(.value)"] | join("@")')
+          stable_version=$(echo "$stable_env" | tr '@' '\n' | sed -n 's/^APP_VERSION=//p')
+          if [ -n "$stable_env" ]; then
+            env_args=(--set-env-vars "^@^$stable_env")
+          else
+            env_args=(--clear-env-vars)
+          fi
+          gcloud run services update "$SERVICE" --region "$REGION" \
+            --revision-suffix "rollback-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" \
+            "${env_args[@]}" --quiet
+          gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-latest --quiet
+          restored=$(gcloud run services describe "$SERVICE" --region "$REGION" \
             --format='value(status.latestReadyRevisionName)')
-          health=$(curl -s --max-time 10 "$URL/health" || true)
+          gcloud run revisions delete "$CANARY" --region "$REGION" --quiet
+
+          for _ in $(seq 1 5); do
+            health=$(curl -s --max-time 10 "$URL/health" || true)
+            if echo "$health" | grep -q "\"version\": \"$stable_version\""; then break; fi
+            sleep 5
+          done
           {
             echo ""
             echo "**결과: ${FAILED_STAGE:-?}% 단계에서 실패해 자동 롤백했습니다.**"
             echo ""
             echo "| 항목 | 값 |"
             echo "|---|---|"
-            echo "| 현재 리비전 | \`$serving\` |"
+            echo "| 안정 리비전 | \`$STABLE\` |"
+            echo "| 복구 리비전 (안정 리비전과 같은 설정) | \`$restored\` |"
             echo "| 삭제한 카나리 | \`$CANARY\` |"
             echo "| GET /health | \`$health\` |"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$serving" != "$STABLE" ]; then
-            echo "::error::롤백 후 리비전이 안정 리비전과 다릅니다: $serving"
+          if ! echo "$health" | grep -q "\"version\": \"$stable_version\""; then
+            echo "::error::롤백 후 서비스 버전이 안정 리비전($stable_version)과 다릅니다: $health"
             exit 1
           fi
