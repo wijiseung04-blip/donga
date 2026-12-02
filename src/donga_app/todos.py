@@ -1,0 +1,29 @@
+"""할 일(Todo) 관리 도메인 로직."""
+
+from dataclasses import dataclass
+
+MAX_TITLE_LENGTH = 100
+
+
+@dataclass
+class Todo:
+    id: int
+    title: str
+    done: bool = False
+
+
+class TodoStore:
+    def __init__(self):
+        self._todos = {}
+        self._next_id = 1
+
+    def create(self, title):
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("제목을 입력하세요")
+        title = title.strip()
+        if len(title) > MAX_TITLE_LENGTH:
+            raise ValueError(f"제목은 {MAX_TITLE_LENGTH}자 이하여야 합니다")
+        todo = Todo(id=self._next_id, title=title)
+        self._todos[todo.id] = todo
+        self._next_id += 1
+        return todo
