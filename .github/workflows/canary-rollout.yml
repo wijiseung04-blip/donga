@@ -1,0 +1,207 @@
+name: Canary Rollout
+
+# 지금 운영 중인 이미지에 설정 변경(기본: greeting_v2 켜기)을 얹은 카나리 리비전을 만들고
+# 트래픽을 1% → 10% → 50% → 100%로 올린다. 단계마다 카나리 리비전에 헬스체크를 보내
+# 오류율이 기준을 넘으면 안정 리비전으로 자동 롤백한다.
+on:
+  workflow_dispatch:
+    inputs:
+      env_vars:
+        description: "카나리 리비전에 적용할 환경 변수 (쉼표 구분)"
+        default: "FLAG_GREETING_V2=on"
+        type: string
+      fault_rate:
+        description: "오류 주입 비율 FAULT_RATE (0 = 정상, 0.5 = 롤백 시나리오)"
+        default: "0"
+        type: choice
+        options: ["0", "0.2", "0.5"]
+      stage_wait:
+        description: "단계 사이 관찰 시간(초)"
+        default: "30"
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+# 일반 배포와 동시에 트래픽을 바꾸지 않도록 같은 그룹을 쓴다
+concurrency:
+  group: deploy-cloudrun
+  cancel-in-progress: false
+
+env:
+  SERVICE: donga
+  REGION: ${{ vars.GCP_REGION }}
+  STAGES: "1 10 50 100"
+  CHECKS: "20"           # 단계마다 카나리에 보내는 요청 수
+  MAX_ERROR_RATE: "5"    # 허용 오류율(%)
+
+jobs:
+  canary:
+    name: Canary 1→10→50→100
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ steps.prepare.outputs.url }}
+    steps:
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy canary revision (no traffic)
+        id: prepare
+        env:
+          ENV_VARS: ${{ inputs.env_vars }}
+          FAULT_RATE: ${{ inputs.fault_rate }}
+        run: |
+          # 롤백 기준점: 지금 트래픽을 받고 있는 리비전
+          stable=$(gcloud run services describe "$SERVICE" --region "$REGION" \
+            --format='value(status.latestReadyRevisionName)')
+          version=$(gcloud run revisions describe "$stable" --region "$REGION" \
+            --format='value(metadata.labels.commit)')
+          version="${version:-unknown}-canary"
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
+          echo "안정 리비전: $stable"
+
+          # 같은 이미지에 설정만 바꾼 새 리비전. --no-traffic이라 아직 사용자는 받지 않는다
+          env_vars="APP_VERSION=$version,FAULT_RATE=$FAULT_RATE"
+          if [ -n "$ENV_VARS" ]; then env_vars="$env_vars,$ENV_VARS"; fi
+          gcloud run services update "$SERVICE" --region "$REGION" \
+            --no-traffic --tag canary \
+            --revision-suffix "canary-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" \
+            --update-env-vars "$env_vars" \
+            --quiet
+
+          canary=$(gcloud run services describe "$SERVICE" --region "$REGION" \
+            --format='value(status.latestReadyRevisionName)')
+          if [ "$canary" = "$stable" ]; then
+            echo "::error::카나리 리비전이 만들어지지 않았습니다."
+            exit 1
+          fi
+          service_json=$(gcloud run services describe "$SERVICE" --region "$REGION" --format=json)
+          canary_url=$(echo "$service_json" | jq -r '.status.traffic[] | select(.tag == "canary") | .url')
+          url=$(echo "$service_json" | jq -r '.status.url')
+          {
+            echo "canary=$canary"
+            echo "canary_url=$canary_url"
+            echo "url=$url"
+            echo "version=$version"
+          } >> "$GITHUB_OUTPUT"
+          echo "카나리 리비전: $canary ($canary_url)"
+
+          {
+            echo "## Canary 롤아웃"
+            echo "| 항목 | 값 |"
+            echo "|---|---|"
+            echo "| 안정 리비전 | \`$stable\` |"
+            echo "| 카나리 리비전 | \`$canary\` |"
+            echo "| 카나리 설정 | \`$env_vars\` |"
+            echo "| 롤백 기준 | 카나리 오류율 > ${MAX_ERROR_RATE}% (단계마다 요청 ${CHECKS}개) |"
+            echo ""
+            echo "| 단계 | 카나리 오류 | 오류율 | 서비스 주소에서 카나리 응답 | 판정 |"
+            echo "|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Progressive rollout with health checks
+        id: rollout
+        env:
+          STABLE: ${{ steps.prepare.outputs.stable }}
+          CANARY: ${{ steps.prepare.outputs.canary }}
+          CANARY_URL: ${{ steps.prepare.outputs.canary_url }}
+          URL: ${{ steps.prepare.outputs.url }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          STAGE_WAIT: ${{ inputs.stage_wait }}
+        run: |
+          for percent in $STAGES; do
+            echo "::group::${percent}% 단계"
+            if [ "$percent" -eq 100 ]; then
+              gcloud run services update-traffic "$SERVICE" --region "$REGION" \
+                --to-revisions "$CANARY=100" --quiet
+            else
+              gcloud run services update-traffic "$SERVICE" --region "$REGION" \
+                --to-revisions "$CANARY=$percent,$STABLE=$((100 - percent))" --quiet
+            fi
+
+            # 1) 헬스체크: 카나리 리비전(태그 주소)에 직접 요청해 오류율을 잰다
+            errors=0
+            for i in $(seq 1 "$CHECKS"); do
+              root=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$CANARY_URL/?user=canary-check-$i" || true)
+              health=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$CANARY_URL/health" || true)
+              if [ "$root" != 200 ] || [ "$health" != 200 ]; then
+                errors=$((errors + 1))
+                echo "[$i] GET / → $root, GET /health → $health"
+              fi
+            done
+            error_rate=$((errors * 100 / CHECKS))
+
+            # 2) 관찰용: 서비스 주소로 요청해 실제로 카나리가 받는 비율을 센다
+            hits=0
+            for i in $(seq 1 50); do
+              body=$(curl -s --max-time 10 "$URL/health" || true)
+              if echo "$body" | grep -q "\"version\": \"$VERSION\""; then hits=$((hits + 1)); fi
+            done
+
+            if [ "$error_rate" -gt "$MAX_ERROR_RATE" ]; then
+              verdict="❌ 롤백"
+            else
+              verdict="✅ 통과"
+            fi
+            echo "| ${percent}% | ${errors}/${CHECKS} | ${error_rate}% | ${hits}/50 | $verdict |" >> "$GITHUB_STEP_SUMMARY"
+            echo "카나리 오류 ${errors}/${CHECKS} (${error_rate}%), 서비스 주소 카나리 응답 ${hits}/50 → $verdict"
+            echo "::endgroup::"
+
+            if [ "$error_rate" -gt "$MAX_ERROR_RATE" ]; then
+              echo "failed_stage=$percent" >> "$GITHUB_OUTPUT"
+              echo "::error::${percent}% 단계에서 카나리 오류율 ${error_rate}%가 기준 ${MAX_ERROR_RATE}%를 넘었습니다."
+              exit 1
+            fi
+            if [ "$percent" -ne 100 ]; then sleep "$STAGE_WAIT"; fi
+          done
+
+      - name: Promote canary
+        env:
+          CANARY: ${{ steps.prepare.outputs.canary }}
+        run: |
+          # 이후 일반 배포가 다시 최신 리비전으로 트래픽을 보내도록 되돌리고 태그를 지운다
+          gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-latest --quiet
+          gcloud run services update-traffic "$SERVICE" --region "$REGION" --remove-tags canary --quiet
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**결과: 카나리 \`$CANARY\`가 트래픽 100%로 승격되었습니다.**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Roll back to stable revision
+        if: failure() && steps.prepare.outputs.canary != ''
+        env:
+          STABLE: ${{ steps.prepare.outputs.stable }}
+          CANARY: ${{ steps.prepare.outputs.canary }}
+          URL: ${{ steps.prepare.outputs.url }}
+          FAILED_STAGE: ${{ steps.rollout.outputs.failed_stage }}
+        run: |
+          gcloud run services update-traffic "$SERVICE" --region "$REGION" \
+            --to-revisions "$STABLE=100" --quiet
+          gcloud run services update-traffic "$SERVICE" --region "$REGION" --remove-tags canary --quiet
+          # 실패한 리비전을 지워야 다음 일반 배포의 --to-latest가 안정 리비전을 가리킨다
+          gcloud run revisions delete "$CANARY" --region "$REGION" --quiet
+          gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-latest --quiet
+
+          serving=$(gcloud run services describe "$SERVICE" --region "$REGION" \
+            --format='value(status.latestReadyRevisionName)')
+          health=$(curl -s --max-time 10 "$URL/health" || true)
+          {
+            echo ""
+            echo "**결과: ${FAILED_STAGE:-?}% 단계에서 실패해 자동 롤백했습니다.**"
+            echo ""
+            echo "| 항목 | 값 |"
+            echo "|---|---|"
+            echo "| 현재 리비전 | \`$serving\` |"
+            echo "| 삭제한 카나리 | \`$CANARY\` |"
+            echo "| GET /health | \`$health\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$serving" != "$STABLE" ]; then
+            echo "::error::롤백 후 리비전이 안정 리비전과 다릅니다: $serving"
+            exit 1
+          fi
