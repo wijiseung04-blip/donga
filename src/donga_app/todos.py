@@ -19,18 +19,22 @@ class Todo:
         return asdict(self)
 
 
+def _clean_title(title):
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("제목을 입력하세요")
+    title = title.strip()
+    if len(title) > MAX_TITLE_LENGTH:
+        raise ValueError(f"제목은 {MAX_TITLE_LENGTH}자 이하여야 합니다")
+    return title
+
+
 class TodoStore:
     def __init__(self):
         self._todos = {}
         self._next_id = 1
 
     def create(self, title):
-        if not isinstance(title, str) or not title.strip():
-            raise ValueError("제목을 입력하세요")
-        title = title.strip()
-        if len(title) > MAX_TITLE_LENGTH:
-            raise ValueError(f"제목은 {MAX_TITLE_LENGTH}자 이하여야 합니다")
-        todo = Todo(id=self._next_id, title=title)
+        todo = Todo(id=self._next_id, title=_clean_title(title))
         self._todos[todo.id] = todo
         self._next_id += 1
         return todo
@@ -48,13 +52,7 @@ class TodoStore:
         if todo_id not in self._todos:
             raise TodoNotFound(todo_id)
         todo = self._todos[todo_id]
-        new_title = todo.title
-        if title is not None:
-            if not isinstance(title, str) or not title.strip():
-                raise ValueError("제목을 입력하세요")
-            new_title = title.strip()
-            if len(new_title) > MAX_TITLE_LENGTH:
-                raise ValueError(f"제목은 {MAX_TITLE_LENGTH}자 이하여야 합니다")
+        new_title = _clean_title(title) if title is not None else todo.title
         if done is not None and not isinstance(done, bool):
             raise ValueError("done은 true 또는 false여야 합니다")
         todo.title = new_title
