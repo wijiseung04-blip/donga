@@ -139,6 +139,62 @@ def latest_status(statuses):
         key=lambda status: parse_time(status["created_at"]),
     )
 
+
+def completed_deployment(deployment, statuses):
+    """배포의 최종 완료 상태를 정리한다. 완료되지 않은 배포는 None."""
+    final_status = latest_status(statuses)
+
+    if final_status is None:
+        return None
+
+    return {
+        "id": deployment.get("id"),
+        "sha": deployment.get("sha"),
+        "environment": deployment.get("environment", "unknown"),
+        "state": final_status["state"],
+        "created_at": parse_time(deployment.get("created_at")),
+        "completed_at": parse_time(final_status["created_at"]),
+    }
+
+
+def count_deployments(by_week, completed):
+    """주별 배포 수, 성공·실패 수, 변경 실패율을 채운다."""
+    for deployment in completed:
+        item = by_week.get(week_start(deployment["completed_at"]).date().isoformat())
+
+        if item is None:
+            continue
+
+        item["deployments"] += 1
+
+        if deployment["state"] == "success":
+            item["successfulDeployments"] += 1
+        else:
+            item["failures"] += 1
+
+    for item in by_week.values():
+        if item["deployments"]:
+            item["changeFailureRate"] = round(item["failures"] / item["deployments"] * 100, 2)
+
+
+def add_hours(by_week, samples, at, hours):
+    """at이 속한 주에 시간 표본을 추가한다. 집계 기간 밖이면 버린다."""
+    key = week_start(at).date().isoformat()
+
+    if key in by_week:
+        samples[key].append(hours)
+
+
+def set_averages(by_week, samples, hours_key, samples_key):
+    for key, values in samples.items():
+        by_week[key][hours_key] = round(sum(values) / len(values), 2)
+        by_week[key][samples_key] = len(values)
+
+
+def hours_between(start, end):
+    return (end - start).total_seconds() / 3600
+
+
 def build_metrics(pulls, deployments, now, environments=None):
     weeks = build_weeks(now)
     by_week = {item["week"]: item for item in weeks}
@@ -154,110 +210,51 @@ def build_metrics(pulls, deployments, now, environments=None):
             continue
 
         observed_environments.add(environment)
+        item = completed_deployment(deployment, deployment.get("statuses", []))
 
-        statuses = deployment.get("statuses", [])
-        final_status = latest_status(statuses)
+        if item is not None:
+            completed.append(item)
 
-        if final_status is None:
-            continue
-
-        state = final_status.get("state")
-        completed_at = parse_time(final_status.get("created_at"))
-
-        if state not in COMPLETED_STATES or completed_at is None:
-            continue
-
-        completed.append({
-            "environment": environment,
-            "state": state,
-            "created_at": parse_time(deployment.get("created_at")),
-            "completed_at": completed_at,
-        })
-
-    # 배포 횟수와 변경 실패율
-    for deployment in completed:
-        key = week_start(deployment["completed_at"]).date().isoformat()
-        item = by_week.get(key)
-
-        if item is None:
-            continue
-
-        item["deployments"] += 1
-
-        if deployment["state"] == "success":
-            item["successfulDeployments"] += 1
-        else:
-            item["failures"] += 1
-
-    for item in weeks:
-        if item["deployments"]:
-            item["changeFailureRate"] = round(
-                item["failures"] / item["deployments"] * 100,
-                2,
-            )
+    count_deployments(by_week, completed)
 
     # 테스트에서 정의한 리드 타임: PR 생성부터 병합까지
-    lead_values = defaultdict(list)
+    lead_samples = defaultdict(list)
 
     for pull in pulls:
         created_at = parse_time(pull.get("created_at"))
         merged_at = parse_time(pull.get("merged_at"))
 
-        if created_at is None or merged_at is None:
-            continue
-        if merged_at < created_at:
+        if created_at is None or merged_at is None or merged_at < created_at:
             continue
 
-        key = week_start(merged_at).date().isoformat()
+        add_hours(by_week, lead_samples, merged_at, hours_between(created_at, merged_at))
 
-        if key in by_week:
-            lead_values[key].append(
-                (merged_at - created_at).total_seconds() / 3600
-            )
-
-    for key, values in lead_values.items():
-        by_week[key]["leadTimeHours"] = round(
-            sum(values) / len(values), 2
-        )
-        by_week[key]["leadTimeSamples"] = len(values)
+    set_averages(by_week, lead_samples, "leadTimeHours", "leadTimeSamples")
 
     # 복구 시간: 실패 배포 이후 같은 환경에서 처음 성공한 배포까지
-    restore_values = defaultdict(list)
+    restore_samples = defaultdict(list)
 
     for failed in completed:
-        if failed["state"] != "failure" and failed["state"] != "error":
+        if failed["state"] not in FAILURE_STATES:
             continue
 
         recoveries = [
-            deployment
+            deployment["completed_at"]
             for deployment in completed
             if deployment["environment"] == failed["environment"]
             and deployment["state"] == "success"
             and deployment["completed_at"] > failed["completed_at"]
         ]
 
-        if not recoveries:
-            continue
+        if recoveries:
+            add_hours(
+                by_week,
+                restore_samples,
+                failed["completed_at"],
+                hours_between(failed["completed_at"], min(recoveries)),
+            )
 
-        recovered = min(
-            recoveries,
-            key=lambda deployment: deployment["completed_at"],
-        )
-
-        hours = (
-            recovered["completed_at"] - failed["completed_at"]
-        ).total_seconds() / 3600
-
-        key = week_start(failed["completed_at"]).date().isoformat()
-
-        if key in by_week:
-            restore_values[key].append(hours)
-
-    for key, values in restore_values.items():
-        by_week[key]["restoreHours"] = round(
-            sum(values) / len(values), 2
-        )
-        by_week[key]["restoreSamples"] = len(values)
+    set_averages(by_week, restore_samples, "restoreHours", "restoreSamples")
 
     result = {
         "generatedAt": iso_time(now),
@@ -270,33 +267,26 @@ def build_metrics(pulls, deployments, now, environments=None):
     result["weeks"] = weeks
 
     return result
-    
-def collect(repository, token, now):
-    api = GitHubAPI(repository, token)
 
-    weeks = build_weeks(now)
-    by_week = {item["week"]: item for item in weeks}
-    start_time = parse_time(weeks[0]["week"] + "T00:00:00Z")
 
-    environments = {
+def configured_environments():
+    """DORA_ENVIRONMENTS(쉼표 구분, 기본 production)에서 집계할 환경을 읽는다."""
+    return {
         value.strip()
-        for value in os.getenv(
-            "DORA_ENVIRONMENTS", "production"
-        ).split(",")
+        for value in os.getenv("DORA_ENVIRONMENTS", "production").split(",")
         if value.strip()
     }
 
-    pulls = api.list_all(
-        "/pulls?state=closed&sort=updated&direction=desc"
-    )
-    deployments = api.list_all("/deployments?per_page=100")
 
-    completed_deployments = []
+def fetch_completed_deployments(api, deployments, environments, start_time):
+    """집계 대상 배포의 상태를 API로 받아 완료된 배포만 돌려준다.
+
+    다른 환경이거나 집계 기간 이전에 만든 배포는 상태를 요청하지 않는다.
+    """
+    completed = []
 
     for deployment in deployments:
-        environment = deployment.get("environment", "unknown")
-
-        if environments and environment not in environments:
+        if environments and deployment.get("environment", "unknown") not in environments:
             continue
 
         created_at = parse_time(deployment.get("created_at"))
@@ -304,118 +294,57 @@ def collect(repository, token, now):
         if not created_at or created_at < start_time:
             continue
 
-        statuses = api.deployment_statuses(deployment["id"])
-        final_status = latest_status(statuses)
+        item = completed_deployment(deployment, api.deployment_statuses(deployment["id"]))
 
-        if final_status is None:
-            continue
+        if item is not None:
+            completed.append(item)
 
-        state = final_status.get("state")
-        completed_at = parse_time(final_status.get("created_at"))
+    return completed
 
-        if state not in COMPLETED_STATES or completed_at is None:
-            continue
 
-        completed_deployments.append({
-            "id": deployment["id"],
-            "sha": deployment.get("sha"),
-            "environment": environment,
-            "created_at": created_at,
-            "completed_at": completed_at,
-            "state": state,
-        })
+def merge_sha_lead_times(by_week, pulls, completed, start_time):
+    """리드 타임의 대리 지표: PR 병합부터 같은 merge SHA의 첫 성공 배포까지.
 
-    # 1. 배포 빈도와 변경 실패율
-    for deployment in completed_deployments:
-        key = week_start(
-            deployment["completed_at"]
-        ).date().isoformat()
-
-        item = by_week.get(key)
-
-        if item is None:
-            continue
-
-        item["deployments"] += 1
-
-        if deployment["state"] == "success":
-            item["successfulDeployments"] += 1
-        else:
-            item["failures"] += 1
-
-    for item in weeks:
-        total = item["deployments"]
-
-        if total:
-            item["changeFailureRate"] = round(
-                item["failures"] / total * 100,
-                2,
-            )
-
-    # 2. 리드 타임의 대리 지표
-    # PR 병합 시각부터 이후 최초 성공 배포까지 계산한다.
-    # 정확한 DORA 리드 타임에는 배포된 변경 사항과 PR의 연결이 필요하다.
-    successful_deployments = sorted(
-        (
-            deployment
-            for deployment in completed_deployments
-            if deployment["state"] == "success"
-        ),
-        key=lambda deployment: deployment["completed_at"],
-    )
-
-    lead_times = defaultdict(list)
+    정확한 DORA 리드 타임에는 배포된 변경 사항과 PR의 연결이 필요하다.
+    SHA가 없거나 일치하는 배포가 없으면 임의로 다른 배포를 고르지 않고 제외한다.
+    """
+    samples = defaultdict(list)
 
     for pull in pulls:
-        if not pull.get("merged_at"):
-            continue
-
-        merged_at = parse_time(pull["merged_at"])
-
-        if merged_at is None or merged_at < start_time:
-            continue
-
-        # 가능하면 PR의 merge commit SHA와 일치하는 배포를 우선한다.
+        merged_at = parse_time(pull.get("merged_at"))
         merge_sha = pull.get("merge_commit_sha")
 
-        matching_deployments = [
-            deployment
-            for deployment in successful_deployments
-            if (
-                (not environments
-                 or deployment["environment"] in environments)
-                and deployment["completed_at"] >= merged_at
-                and (
-                    not merge_sha
-                    or deployment["sha"] == merge_sha
-                )
-            )
-        ]
-
-        # GitHub deployment SHA가 PR의 merge SHA와 일치하지 않으면
-        # 정확한 연결이 불가능하므로 임의로 다른 배포를 선택하지 않는다.
-        if not merge_sha or not matching_deployments:
+        if merged_at is None or merged_at < start_time or not merge_sha:
             continue
 
-        first_deployment = min(
-            matching_deployments,
-            key=lambda deployment: deployment["completed_at"],
-        )
+        deployed_at = [
+            deployment["completed_at"]
+            for deployment in completed
+            if deployment["state"] == "success"
+            and deployment["sha"] == merge_sha
+            and deployment["completed_at"] >= merged_at
+        ]
 
-        hours = (
-            first_deployment["completed_at"] - merged_at
-        ).total_seconds() / 3600
+        if deployed_at:
+            add_hours(by_week, samples, merged_at, hours_between(merged_at, min(deployed_at)))
 
-        key = week_start(merged_at).date().isoformat()
+    set_averages(by_week, samples, "leadTimeHours", "leadTimeSamples")
 
-        if key in by_week and hours >= 0:
-            lead_times[key].append(hours)
 
-    for key, values in lead_times.items():
-        by_week[key]["leadTimeHours"] = round(
-            sum(values) / len(values), 2
-        )
-        by_week[key]["leadTimeSamples"] = len(values)
+def collect(repository, token, now):
+    api = GitHubAPI(repository, token)
+
+    weeks = build_weeks(now)
+    by_week = {item["week"]: item for item in weeks}
+    start_time = parse_time(weeks[0]["week"] + "T00:00:00Z")
+    environments = configured_environments()
+
+    pulls = api.list_all("/pulls?state=closed&sort=updated&direction=desc")
+    deployments = api.list_all("/deployments?per_page=100")
+    completed = fetch_completed_deployments(api, deployments, environments, start_time)
+
+    count_deployments(by_week, completed)
+    merge_sha_lead_times(by_week, pulls, completed, start_time)
 
     return {
         "generatedAt": iso_time(now),
@@ -441,7 +370,6 @@ def collect(repository, token, now):
 def render_weekly_report(metrics):
     weeks = metrics.get("weekly", metrics.get("weeks", []))
 
-    successful = sum(w["successfulDeployments"] for w in weeks)
     failures = sum(w["failures"] for w in weeks)
     total = sum(w["deployments"] for w in weeks)
 
@@ -525,7 +453,7 @@ def render_weekly_report(metrics):
         )
 
     return "\n".join(lines) + "\n"
-    
+
 
 def write_report(metrics):
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -533,6 +461,7 @@ def write_report(metrics):
         render_weekly_report(metrics),
         encoding="utf-8",
     )
+
 
 def main():
     repository = os.getenv("GITHUB_REPOSITORY")

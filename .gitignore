@@ -8,6 +8,7 @@ venv/
 # Test / packaging artifacts
 .coverage
 htmlcov/
+coverage.xml
 build/
 dist/
 *.egg-info/

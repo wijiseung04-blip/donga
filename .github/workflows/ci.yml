@@ -41,6 +41,7 @@ jobs:
               - 'tests/**'
               - 'requirements.txt'
               - 'pytest.ini'
+              - '.coveragerc'
               - '.github/workflows/ci.yml'
               - '.github/workflows/reusable-*.yml'
               - '.github/actions/**'
