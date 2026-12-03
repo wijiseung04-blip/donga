@@ -1,4 +1,11 @@
-"""할 일(Todo) 관리 도메인 로직."""
+"""할 일(Todo) 관리 도메인 로직. TDD(Red → Green → Refactor)로 구현했다.
+
+- create  할 일 생성 (제목 앞뒤 공백 제거, 빈 제목·100자 초과 거부)
+- list    전체 목록 또는 완료 여부로 걸러 낸 목록 (생성 순서)
+- get     ID로 한 건 조회
+- update  제목·완료 여부 수정 (검증에 실패하면 아무것도 바꾸지 않음)
+- delete  삭제 (삭제한 ID는 다시 쓰지 않음)
+"""
 
 from dataclasses import asdict, dataclass
 
@@ -49,9 +56,7 @@ class TodoStore:
             raise TodoNotFound(todo_id) from None
 
     def update(self, todo_id, *, title=None, done=None):
-        if todo_id not in self._todos:
-            raise TodoNotFound(todo_id)
-        todo = self._todos[todo_id]
+        todo = self.get(todo_id)
         new_title = _clean_title(title) if title is not None else todo.title
         if done is not None and not isinstance(done, bool):
             raise ValueError("done은 true 또는 false여야 합니다")
@@ -61,6 +66,5 @@ class TodoStore:
         return todo
 
     def delete(self, todo_id):
-        if todo_id not in self._todos:
-            raise TodoNotFound(todo_id)
+        self.get(todo_id)
         del self._todos[todo_id]
