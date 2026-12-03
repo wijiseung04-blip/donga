@@ -107,3 +107,24 @@ def test_update_rejects_non_bool_done(store):
 def test_update_unknown_id_raises_not_found(store):
     with pytest.raises(TodoNotFound):
         store.update(999, title="없음")
+
+
+# 5. 삭제 (Delete)
+
+def test_delete_removes_todo(store):
+    todo = store.create("지울 것")
+    store.delete(todo.id)
+    assert store.list() == []
+    with pytest.raises(TodoNotFound):
+        store.get(todo.id)
+
+
+def test_delete_unknown_id_raises_not_found(store):
+    with pytest.raises(TodoNotFound):
+        store.delete(999)
+
+
+def test_deleted_id_is_not_reused(store):
+    first = store.create("하나")
+    store.delete(first.id)
+    assert store.create("둘").id == first.id + 1
