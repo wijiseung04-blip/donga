@@ -137,10 +137,16 @@ pytest --cov --cov-report=html           # htmlcov/index.html에서 줄 단위 �
 
 | 항목 | 내용 |
 |---|---|
-| 단위 테스트 | pytest 100개, 커버리지 **96%** (`src/`, `scripts/`) |
+| 단위 테스트 | pytest 101개, 커버리지 **96%** (`src/`, `scripts/`) |
 | CI | 모든 PR에서 3 OS × Python 3.10·3.12·3.13으로 실행. 커버리지 80% 미만이면 실패하고, 실행 Summary와 `coverage-report` 아티팩트에 리포트가 남음 |
 | TDD | 할 일(Todo) CRUD 5기능과 REST API를 Red → Green → Refactor 커밋 17개로 구현 → [TDD 사이클 기록](docs/testing/tdd-log.md) |
 | 레거시 코드 | DORA 수집 스크립트에 캐릭터라이제이션 테스트를 먼저 추가한 뒤 리팩터링 → [커버리지·리팩터링 리포트](docs/testing/coverage-report.md) |
+| E2E | Playwright로 할 일 화면(`/app`) 시나리오 3개 검증, 실패하면 스크린샷·영상·트레이스를 아티팩트로 저장 → [E2E 테스트](docs/testing/e2e.md) |
+
+```bash
+pip install -r requirements-e2e.txt && python -m playwright install chromium
+pytest e2e --screenshot only-on-failure   # E2E (브라우저 필요)
+```
 
 ## 배포 (Deployment)
 

@@ -12,6 +12,7 @@ Cloud Run 같은 컨테이너 플랫폼에서 실행하기 위한 최소 서버�
 - GET    /todos/<id>  할 일 한 건
 - PATCH  /todos/<id>  제목·완료 여부 수정 {"title": "...", "done": true}
 - DELETE /todos/<id>  삭제 → 204
+- GET    /app         할 일 화면(HTML). 위 /todos API를 사용한다 (E2E 테스트 대상)
 - GET  /healthz  헬스체크용 상태(JSON). 컨테이너 내부 probe용
 - GET  /health   /healthz와 같은 응답. Cloud Run은 z로 끝나는 일부 경로를
                  외부에서 받지 않으므로 외부 헬스체크는 이 경로를 사용한다
@@ -25,6 +26,7 @@ import random
 import socketserver
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from donga_app import experiments, flags
@@ -34,6 +36,7 @@ from donga_app.todos import TodoNotFound, TodoStore
 APP_VERSION = os.environ.get("APP_VERSION", "dev")
 STARTED_AT = time.time()
 EXPERIMENT = "cta_text"
+TODO_PAGE = Path(__file__).with_name("static") / "todo.html"
 
 
 def fault_rate():
@@ -66,6 +69,8 @@ class Handler(BaseHTTPRequestHandler):
             self._list_todos(query)
         elif path.startswith("/todos/"):
             self._todo_item(path, lambda todo_id: self.server.todos.get(todo_id), 200)
+        elif path == "/app":
+            self._send_body(200, TODO_PAGE.read_bytes(), "text/html; charset=utf-8")
         else:
             self._send_json(404, {"error": "not found"})
 
@@ -172,8 +177,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send_json(self, status, body):
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self._send_body(status, data, "application/json; charset=utf-8")
+
+    def _send_body(self, status, data, content_type):
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)

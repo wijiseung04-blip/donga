@@ -104,3 +104,10 @@ def test_each_server_has_its_own_store():
     finally:
         first.server_close()
         second.server_close()
+
+
+def test_app_page_is_served(base_url):
+    with urllib.request.urlopen(f"{base_url}/app", timeout=5) as response:
+        assert response.status == 200
+        assert response.headers["Content-Type"].startswith("text/html")
+        assert "할 일 목록" in response.read().decode("utf-8")

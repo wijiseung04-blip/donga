@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>할 일 목록</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #ffffff; --text: #1d2129; --muted: #6b7280;
+      --line: #e5e7eb; --accent: #2563eb; --danger: #dc2626; --done: #9ca3af;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318; --card: #1b1e25; --text: #e7e9ee; --muted: #9aa1ad;
+        --line: #2c313b; --accent: #6b9bff; --danger: #f87171; --done: #6b7280;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    }
+    main { max-width: 560px; margin: 48px auto; padding: 0 16px; }
+    h1 { font-size: 1.6rem; margin: 0 0 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    form { display: flex; gap: 8px; }
+    input[type="text"] {
+      flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+      background: transparent; color: inherit; font: inherit;
+    }
+    button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; padding: 8px 12px; cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .error { color: var(--danger); min-height: 1.5em; margin: 8px 0 0; font-size: .9rem; }
+    .filters { display: flex; gap: 6px; margin: 16px 0 8px; }
+    .filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-top: 1px solid var(--line); }
+    li .title { flex: 1; overflow-wrap: anywhere; }
+    li.done .title { color: var(--done); text-decoration: line-through; }
+    li button { color: var(--danger); border-color: transparent; }
+    .summary { color: var(--muted); font-size: .9rem; margin: 12px 0 0; }
+    .empty { color: var(--muted); padding: 12px 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>할 일 목록</h1>
+    <div class="card">
+      <form id="new-todo">
+        <label for="title" hidden>새 할 일</label>
+        <input id="title" type="text" placeholder="할 일을 입력하세요" maxlength="100" autocomplete="off">
+        <button class="primary" type="submit">추가</button>
+      </form>
+      <p class="error" id="error" role="alert"></p>
+
+      <div class="filters" role="group" aria-label="보기">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="false" aria-pressed="false">진행 중</button>
+        <button type="button" data-filter="true" aria-pressed="false">완료</button>
+      </div>
+
+      <ul id="todos" aria-label="할 일"></ul>
+      <p class="summary" id="summary"></p>
+    </div>
+  </main>
+
+  <script>
+    const list = document.getElementById("todos");
+    const form = document.getElementById("new-todo");
+    const input = document.getElementById("title");
+    const error = document.getElementById("error");
+    const summary = document.getElementById("summary");
+    let filter = "all";
+
+    async function api(method, path, body) {
+      const response = await fetch(path, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = response.status === 204 ? null : await response.json();
+      if (!response.ok) throw new Error(data && data.error ? data.error : `요청 실패 (${response.status})`);
+      return data;
+    }
+
+    function row(todo) {
+      const li = document.createElement("li");
+      li.className = todo.done ? "done" : "";
+      li.dataset.id = todo.id;
+
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = todo.done;
+      box.setAttribute("aria-label", `완료: ${todo.title}`);
+      box.addEventListener("change", () => run(() => api("PATCH", `/todos/${todo.id}`, { done: box.checked })));
+
+      const title = document.createElement("span");
+      title.className = "title";
+      title.textContent = todo.title;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "삭제";
+      remove.setAttribute("aria-label", `삭제: ${todo.title}`);
+      remove.addEventListener("click", () => run(() => api("DELETE", `/todos/${todo.id}`)));
+
+      li.append(box, title, remove);
+      return li;
+    }
+
+    let renderSeq = 0;
+
+    async function render() {
+      // 요청이 겹치면 가장 마지막에 시작한 응답만 그린다 (오래된 목록이 덮어쓰지 않게)
+      const seq = ++renderSeq;
+      const all = (await api("GET", "/todos")).todos;
+      if (seq !== renderSeq) return;
+      const shown = filter === "all" ? all : all.filter((t) => String(t.done) === filter);
+      list.replaceChildren(...shown.map(row));
+      if (!shown.length) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "할 일이 없습니다";
+        list.append(empty);
+      }
+      const left = all.filter((t) => !t.done).length;
+      summary.textContent = `남은 할 일 ${left}개 / 전체 ${all.length}개`;
+    }
+
+    async function run(action) {
+      error.textContent = "";
+      try {
+        await action();
+      } catch (e) {
+        error.textContent = e.message;
+      }
+      await render();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const title = input.value;
+      run(async () => {
+        await api("POST", "/todos", { title });
+        // 요청을 기다리는 동안 사용자가 다음 할 일을 입력했으면 지우지 않는다
+        if (input.value === title) input.value = "";
+      });
+    });
+
+    document.querySelectorAll("[data-filter]").forEach((button) => {
+      button.addEventListener("click", () => {
+        filter = button.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
