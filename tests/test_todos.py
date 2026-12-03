@@ -74,3 +74,36 @@ def test_get_unknown_id_raises_not_found(store):
 
 def test_todo_to_dict(store):
     assert store.create("직렬화").to_dict() == {"id": 1, "title": "직렬화", "done": False}
+
+
+# 4. 수정 (Update)
+
+def test_update_changes_title(store):
+    todo = store.create("초안")
+    store.update(todo.id, title="  최종본 ")
+    assert store.get(todo.id).title == "최종본"
+
+
+def test_update_marks_done_and_undone(store):
+    todo = store.create("운동")
+    assert store.update(todo.id, done=True).done is True
+    assert store.update(todo.id, done=False).done is False
+
+
+def test_update_with_invalid_title_changes_nothing(store):
+    todo = store.create("그대로")
+    with pytest.raises(ValueError):
+        store.update(todo.id, title="   ", done=True)
+    assert store.get(todo.id).title == "그대로"
+    assert store.get(todo.id).done is False
+
+
+def test_update_rejects_non_bool_done(store):
+    todo = store.create("완료 여부")
+    with pytest.raises(ValueError):
+        store.update(todo.id, done="yes")
+
+
+def test_update_unknown_id_raises_not_found(store):
+    with pytest.raises(TodoNotFound):
+        store.update(999, title="없음")
