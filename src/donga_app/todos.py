@@ -1,8 +1,12 @@
 """할 일(Todo) 관리 도메인 로직."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 MAX_TITLE_LENGTH = 100
+
+
+class TodoNotFound(LookupError):
+    """요청한 ID의 할 일이 없다."""
 
 
 @dataclass
@@ -10,6 +14,9 @@ class Todo:
     id: int
     title: str
     done: bool = False
+
+    def to_dict(self):
+        return asdict(self)
 
 
 class TodoStore:
@@ -30,3 +37,9 @@ class TodoStore:
 
     def list(self, done=None):
         return [todo for todo in self._todos.values() if done is None or todo.done == done]
+
+    def get(self, todo_id):
+        try:
+            return self._todos[todo_id]
+        except KeyError:
+            raise TodoNotFound(todo_id) from None
