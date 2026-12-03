@@ -110,3 +110,17 @@ def test_fault_injection(base_url, monkeypatch):
     with pytest.raises(urllib.error.HTTPError) as exc_info:
         urllib.request.urlopen(f"{base_url}/", timeout=5)
     assert exc_info.value.code == 500
+
+
+def test_create_server_skips_reverse_dns_lookup(monkeypatch):
+    # HTTPServer는 기본적으로 socket.getfqdn()으로 역방향 DNS 조회를 하는데,
+    # macOS CI 러너에서는 이 조회가 테스트마다 30초가량 걸렸다.
+    def fail(*args):
+        raise AssertionError("서버 시작 시 역방향 DNS 조회를 하면 안 됩니다")
+
+    monkeypatch.setattr("socket.getfqdn", fail)
+    server = create_server(0)
+    try:
+        assert server.server_port == server.server_address[1]
+    finally:
+        server.server_close()
