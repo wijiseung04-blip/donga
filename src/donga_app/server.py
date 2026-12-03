@@ -22,6 +22,7 @@ FAULT_RATE(0~1) 환경 변수를 주면 / 요청이 그 비율로 500을 반환�
 import json
 import os
 import random
+import socketserver
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -188,8 +189,17 @@ class Handler(BaseHTTPRequestHandler):
             print(f"{self.command} {self.path} {args[1] if len(args) > 1 else ''}", flush=True)
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        # HTTPServer.server_bind()는 socket.getfqdn()으로 역방향 DNS 조회를 하는데,
+        # macOS CI 러너에서는 이 조회가 서버를 열 때마다 30초가량 걸린다.
+        # 이 앱은 서버 호스트 이름을 쓰지 않으므로 조회를 건너뛴다.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def create_server(port, todos=None):
-    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    server = Server(("0.0.0.0", port), Handler)
     server.todos = todos if todos is not None else TodoStore()
     return server
 
