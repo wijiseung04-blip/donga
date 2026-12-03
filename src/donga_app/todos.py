@@ -27,3 +27,6 @@ class TodoStore:
         self._todos[todo.id] = todo
         self._next_id += 1
         return todo
+
+    def list(self, done=None):
+        return [todo for todo in self._todos.values() if done is None or todo.done == done]
