@@ -59,3 +59,8 @@ class TodoStore:
         if done is not None:
             todo.done = done
         return todo
+
+    def delete(self, todo_id):
+        if todo_id not in self._todos:
+            raise TodoNotFound(todo_id)
+        del self._todos[todo_id]
