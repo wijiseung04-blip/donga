@@ -62,44 +62,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/stats" and flags.is_enabled("beta_stats", user):
             self._send_json(200, {"uptime_seconds": round(time.time() - STARTED_AT), "version": version})
         elif path == "/todos":
-            done = (query.get("done") or [None])[0]
-            if done not in (None, "true", "false"):
-                self._send_json(400, {"error": "done은 true 또는 false여야 합니다"})
-            else:
-                todos = self.server.todos.list(done=None if done is None else done == "true")
-                self._send_json(200, {"todos": [todo.to_dict() for todo in todos]})
+            self._list_todos(query)
         elif path.startswith("/todos/"):
-            try:
-                todo_id = int(path.removeprefix("/todos/"))
-            except ValueError:
-                self._send_json(404, {"error": "not found"})
-                return
-            try:
-                todo = self.server.todos.get(todo_id)
-            except TodoNotFound:
-                self._send_json(404, {"error": f"할 일 {todo_id}이(가) 없습니다"})
-                return
-            self._send_json(200, todo.to_dict())
+            self._todo_item(path, lambda todo_id: self.server.todos.get(todo_id), 200)
         else:
             self._send_json(404, {"error": "not found"})
 
     def do_POST(self):
         path, query, user = self._parse()
         if path == "/todos":
-            length = int(self.headers.get("Content-Length") or 0)
-            try:
-                body = json.loads(self.rfile.read(length) or b"{}")
-            except ValueError:
-                body = None
-            if not isinstance(body, dict):
-                self._send_json(400, {"error": "본문은 JSON 객체여야 합니다"})
-                return
-            try:
-                todo = self.server.todos.create(body.get("title"))
-            except ValueError as exc:
-                self._send_json(400, {"error": str(exc)})
-                return
-            self._send_json(201, todo.to_dict())
+            self._create_todo()
             return
         experiment = (query.get("experiment") or [EXPERIMENT])[0]
         if path != "/convert":
@@ -113,11 +85,58 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PATCH(self):
         path, _, _ = self._parse()
+        body = self._read_json()
+        if body is None:
+            return
+        fields = {key: body[key] for key in ("title", "done") if key in body}
+        self._todo_item(path, lambda todo_id: self.server.todos.update(todo_id, **fields), 200)
+
+    def do_DELETE(self):
+        path, _, _ = self._parse()
+        self._todo_item(path, self.server.todos.delete, 204)
+
+    # --- 할 일 API ---
+
+    def _list_todos(self, query):
+        done = (query.get("done") or [None])[0]
+        if done not in (None, "true", "false"):
+            self._send_json(400, {"error": "done은 true 또는 false여야 합니다"})
+            return
+        todos = self.server.todos.list(done=None if done is None else done == "true")
+        self._send_json(200, {"todos": [todo.to_dict() for todo in todos]})
+
+    def _create_todo(self):
+        body = self._read_json()
+        if body is None:
+            return
+        try:
+            todo = self.server.todos.create(body.get("title"))
+        except ValueError as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        self._send_json(201, todo.to_dict())
+
+    def _todo_item(self, path, action, status):
+        """/todos/<id> 요청에서 ID를 꺼내 action을 실행하고, 오류를 HTTP 상태로 바꾼다."""
         try:
             todo_id = int(path.removeprefix("/todos/"))
         except ValueError:
             self._send_json(404, {"error": "not found"})
             return
+        try:
+            todo = action(todo_id)
+        except TodoNotFound:
+            self._send_json(404, {"error": f"할 일 {todo_id}이(가) 없습니다"})
+        except ValueError as exc:
+            self._send_json(400, {"error": str(exc)})
+        else:
+            if status == 204:
+                self._send_empty(204)
+            else:
+                self._send_json(status, todo.to_dict())
+
+    def _read_json(self):
+        """요청 본문을 JSON 객체로 읽는다. 형식이 틀리면 400을 보내고 None을 돌려준다."""
         length = int(self.headers.get("Content-Length") or 0)
         try:
             body = json.loads(self.rfile.read(length) or b"{}")
@@ -125,31 +144,8 @@ class Handler(BaseHTTPRequestHandler):
             body = None
         if not isinstance(body, dict):
             self._send_json(400, {"error": "본문은 JSON 객체여야 합니다"})
-            return
-        fields = {key: body[key] for key in ("title", "done") if key in body}
-        try:
-            todo = self.server.todos.update(todo_id, **fields)
-        except TodoNotFound:
-            self._send_json(404, {"error": f"할 일 {todo_id}이(가) 없습니다"})
-            return
-        except ValueError as exc:
-            self._send_json(400, {"error": str(exc)})
-            return
-        self._send_json(200, todo.to_dict())
-
-    def do_DELETE(self):
-        path, _, _ = self._parse()
-        try:
-            todo_id = int(path.removeprefix("/todos/"))
-        except ValueError:
-            self._send_json(404, {"error": "not found"})
-            return
-        try:
-            self.server.todos.delete(todo_id)
-        except TodoNotFound:
-            self._send_json(404, {"error": f"할 일 {todo_id}이(가) 없습니다"})
-            return
-        self._send_empty(204)
+            return None
+        return body
 
     def _root(self, user, version):
         if flags.is_enabled("maintenance_mode", user):
