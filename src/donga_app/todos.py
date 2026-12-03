@@ -43,3 +43,21 @@ class TodoStore:
             return self._todos[todo_id]
         except KeyError:
             raise TodoNotFound(todo_id) from None
+
+    def update(self, todo_id, *, title=None, done=None):
+        if todo_id not in self._todos:
+            raise TodoNotFound(todo_id)
+        todo = self._todos[todo_id]
+        new_title = todo.title
+        if title is not None:
+            if not isinstance(title, str) or not title.strip():
+                raise ValueError("제목을 입력하세요")
+            new_title = title.strip()
+            if len(new_title) > MAX_TITLE_LENGTH:
+                raise ValueError(f"제목은 {MAX_TITLE_LENGTH}자 이하여야 합니다")
+        if done is not None and not isinstance(done, bool):
+            raise ValueError("done은 true 또는 false여야 합니다")
+        todo.title = new_title
+        if done is not None:
+            todo.done = done
+        return todo
