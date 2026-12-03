@@ -1,0 +1,17 @@
+# 테스트 커버리지 설정 (pytest --cov가 읽는다)
+[run]
+source =
+    src
+    scripts
+
+[report]
+# 전체 커버리지가 80% 미만이면 pytest가 실패한다 (CI에서 머지를 막는다)
+fail_under = 80
+show_missing = true
+precision = 1
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+
+[html]
+directory = htmlcov
