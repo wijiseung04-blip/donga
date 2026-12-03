@@ -115,7 +115,7 @@ pip install -r requirements.txt flake8
 ## 사용법 (Usage)
 
 ```bash
-# 테스트 실행
+# 테스트 실행 (자세한 내용은 아래 "테스트" 절)
 pytest
 
 # 예제 앱 실행
@@ -127,6 +127,20 @@ GITHUB_REPOSITORY=wijiseung04-blip/donga GITHUB_TOKEN=<토큰> python scripts/co
 ```
 
 자세한 내용은 [Wiki](https://github.com/wijiseung04-blip/donga/wiki)의 Getting Started를 참고하세요.
+
+## 테스트 (Shift-Left Testing)
+
+```bash
+pytest --cov --cov-report=term-missing   # 단위 테스트 + 커버리지 (80% 미만이면 실패)
+pytest --cov --cov-report=html           # htmlcov/index.html에서 줄 단위 커버리지 확인
+```
+
+| 항목 | 내용 |
+|---|---|
+| 단위 테스트 | pytest 100개, 커버리지 **96%** (`src/`, `scripts/`) |
+| CI | 모든 PR에서 3 OS × Python 3.10·3.12·3.13으로 실행. 커버리지 80% 미만이면 실패하고, 실행 Summary와 `coverage-report` 아티팩트에 리포트가 남음 |
+| TDD | 할 일(Todo) CRUD 5기능과 REST API를 Red → Green → Refactor 커밋 17개로 구현 → [TDD 사이클 기록](docs/testing/tdd-log.md) |
+| 레거시 코드 | DORA 수집 스크립트에 캐릭터라이제이션 테스트를 먼저 추가한 뒤 리팩터링 → [커버리지·리팩터링 리포트](docs/testing/coverage-report.md) |
 
 ## 배포 (Deployment)
 
