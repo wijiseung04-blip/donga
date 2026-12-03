@@ -1,6 +1,6 @@
 import pytest
 
-from donga_app.todos import MAX_TITLE_LENGTH, TodoStore
+from donga_app.todos import MAX_TITLE_LENGTH, TodoNotFound, TodoStore
 
 
 @pytest.fixture
@@ -58,3 +58,19 @@ def test_list_filters_by_done(store):
     finished.done = True
     assert [todo.title for todo in store.list(done=True)] == ["끝남"]
     assert [todo.title for todo in store.list(done=False)] == ["안 끝남"]
+
+
+# 3. 단건 조회 (Read: get)
+
+def test_get_returns_todo_by_id(store):
+    created = store.create("읽을 책")
+    assert store.get(created.id) is created
+
+
+def test_get_unknown_id_raises_not_found(store):
+    with pytest.raises(TodoNotFound):
+        store.get(999)
+
+
+def test_todo_to_dict(store):
+    assert store.create("직렬화").to_dict() == {"id": 1, "title": "직렬화", "done": False}
