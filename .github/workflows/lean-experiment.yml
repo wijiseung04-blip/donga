@@ -2,14 +2,20 @@ name: Lean Experiment
 
 # todo_focus A/B 실험을 운영한다 (Lean Startup 과제 2·3).
 # 실행할 때마다 "하루치" 페르소나 트래픽을 운영 서비스(Cloud Run)에 보내고,
-# 데이터(docs/lean/experiment/data/day-NN.jsonl)와 누적 리포트를 main에 커밋한다.
-# 마감 때문에 14일을 압축해 2시간마다 하루씩 진행한다 (docs/lean/02-ab-test.md 참고).
+# 데이터(docs/lean/experiment/data/day-NN.jsonl)와 누적 리포트를 하루마다 따로 main에 커밋한다.
+# 마감 때문에 14일을 압축해 운영한다 (docs/lean/02-ab-test.md 참고).
+# 예약 실행은 2시간마다 하루씩 진행하고, 수동 실행은 days 입력만큼 여러 날을 이어서 진행한다.
+# (GitHub가 예약 실행을 크게 미루는 경우가 있어 수동 실행으로도 진행할 수 있게 했다)
 # 7일차·14일차에는 주간 리포트를 Issue로 올린다.
 on:
   schedule:
     - cron: "41 */2 * * *"
   workflow_dispatch:
     inputs:
+      days:
+        description: "이번 실행에서 진행할 날 수 (1~14, 14일차에서 멈춤)"
+        default: "1"
+        type: string
       target:
         description: "트래픽 대상 (production: Cloud Run, local: 러너 안에서 서버 실행)"
         type: choice
@@ -25,10 +31,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  day:
-    name: Run one experiment day
+  run:
+    name: Run experiment days
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,70 +44,65 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check progress
-        id: progress
-        run: |
-          done=$(find docs/lean/experiment/data -name 'day-*.jsonl' 2>/dev/null | wc -l)
-          echo "done=$done" >> "$GITHUB_OUTPUT"
-          if [ "$done" -ge 14 ]; then
-            echo "finished=true" >> "$GITHUB_OUTPUT"
-            echo "14일 실험이 끝났습니다. 더 실행하지 않습니다." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Run traffic for the next day
-        id: run
-        if: steps.progress.outputs.finished != 'true'
+      - name: Run days
+        id: days
         env:
+          DAYS: ${{ inputs.days || '1' }}
           TARGET: ${{ inputs.target || 'production' }}
           HEALTH_URL: ${{ vars.HEALTH_URL }}
         run: |
+          case "$DAYS" in
+            ''|*[!0-9]*) echo "::error::days는 1~14 숫자여야 합니다: $DAYS"; exit 1 ;;
+          esac
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base_args=()
           if [ "$TARGET" = "production" ]; then
             base_url="${HEALTH_URL%/health}"
             # 운영 서비스가 이 실험 API를 제공하는지 먼저 확인한다
             curl -fsS --max-time 20 "$base_url/assign?experiment=todo_focus&user=healthcheck" > /dev/null
-            python scripts/lean/run_experiment_day.py --base-url "$base_url"
-          else
-            python scripts/lean/run_experiment_day.py
+            base_args=(--base-url "$base_url")
           fi
 
-      - name: Analyze
-        id: analyze
-        if: steps.progress.outputs.finished != 'true'
-        env:
-          DAY: ${{ steps.run.outputs.day }}
-        run: |
-          python scripts/lean/analyze_ab.py
-          if [ $((DAY % 7)) -eq 0 ]; then
-            python scripts/lean/analyze_ab.py --week $((DAY / 7))
-            echo "week=$((DAY / 7))" >> "$GITHUB_OUTPUT"
-          fi
-          cat docs/lean/experiment/report.md >> "$GITHUB_STEP_SUMMARY"
+          weeks=()
+          for _ in $(seq 1 "$DAYS"); do
+            done_days=$(find docs/lean/experiment/data -name 'day-*.jsonl' 2>/dev/null | wc -l)
+            if [ "$done_days" -ge 14 ]; then
+              echo "14일 실험이 끝났습니다." | tee -a "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+            day=$((done_days + 1))
+            python scripts/lean/run_experiment_day.py --day "$day" "${base_args[@]}"
+            python scripts/lean/analyze_ab.py
+            if [ $((day % 7)) -eq 0 ]; then
+              python scripts/lean/analyze_ab.py --week $((day / 7))
+              weeks+=($((day / 7)))
+            fi
 
-      - name: Commit data
-        if: steps.progress.outputs.finished != 'true'
-        env:
-          DAY: ${{ steps.run.outputs.day }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/lean/experiment
-          git commit -m "chore(lean): todo_focus 실험 ${DAY}일차 데이터"
-          # DORA 수집 봇과 동시에 main에 쓸 수 있으므로 rebase 후 재시도한다
-          for attempt in 1 2 3; do
-            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
-            sleep $((attempt * 10))
+            # 하루마다 따로 커밋한다. DORA 수집 봇과 동시에 main에 쓸 수 있으므로 rebase 후 재시도한다
+            git add docs/lean/experiment
+            git commit -m "chore(lean): todo_focus 실험 ${day}일차 데이터"
+            pushed=false
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then pushed=true; break; fi
+              sleep $((attempt * 10))
+            done
+            [ "$pushed" = true ] || { echo "::error::${day}일차 데이터를 push하지 못했습니다"; exit 1; }
+            echo "- ${day}일차 완료 ($(date -u +%H:%M UTC))" >> "$GITHUB_STEP_SUMMARY"
           done
-          exit 1
+          echo "weeks=${weeks[*]}" >> "$GITHUB_OUTPUT"
+          [ -f docs/lean/experiment/report.md ] && cat docs/lean/experiment/report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post weekly report issue
-        if: steps.analyze.outputs.week != ''
+        if: steps.days.outputs.weeks != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          WEEK: ${{ steps.analyze.outputs.week }}
+          WEEKS: ${{ steps.days.outputs.weeks }}
         run: |
-          week="$WEEK"
           gh label create experiment --color 5319e7 --description "Lean Startup 실험" 2>/dev/null || true
-          gh issue create \
-            --title "📊 주간 실험 리포트: todo_focus ${week}주차" \
-            --label experiment \
-            --body-file "docs/lean/experiment/weekly/week-${week}.md"
+          for week in $WEEKS; do
+            gh issue create \
+              --title "📊 주간 실험 리포트: todo_focus ${week}주차" \
+              --label experiment \
+              --body-file "docs/lean/experiment/weekly/week-${week}.md"
+          done
