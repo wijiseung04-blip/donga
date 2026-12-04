@@ -1,0 +1,52 @@
+name: Lean Weekly Report
+
+# 매주 월요일 09:00 (KST) 실험 지표 리포트를 Issue로 올린다 (Lean Startup 과제 3).
+# 누적 리포트(docs/lean/experiment/report.md)를 다시 계산하고, 지난 리포트와 비교한 변화를 함께 적는다.
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: ./.github/actions/setup-project
+        with:
+          python-version: "3.12"
+
+      - name: Build report
+        id: build
+        run: |
+          if ! ls docs/lean/experiment/data/day-*.jsonl > /dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "아직 실험 데이터가 없습니다." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python scripts/lean/analyze_ab.py --out-dir "$RUNNER_TEMP/report"
+          {
+            echo "> 매주 월요일 자동 생성 ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')) · 워크플로 실행: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            cat "$RUNNER_TEMP/report/report.md"
+          } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post issue
+        if: steps.build.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create experiment --color 5319e7 --description "Lean Startup 실험" 2>/dev/null || true
+          gh issue create \
+            --title "📈 월요일 실험 지표 리포트 ($(TZ=Asia/Seoul date +%Y-%m-%d))" \
+            --label experiment \
+            --body-file "$RUNNER_TEMP/body.md"

@@ -15,3 +15,15 @@ jobs:
         with:
           project-url: https://github.com/users/wijiseung04-blip/projects/3/views/1
           github-token: ${{ secrets.PROJECT_TOKEN }}
+
+  add-experiment-to-board:
+    # Lean Startup 실험 이슈([실험] ...)는 실험 보드(Backlog → Running → Analyzing → Shipped)에 추가한다.
+    # 보드 주소는 저장소 변수 LEAN_PROJECT_URL에 둔다.
+    if: startsWith(github.event.issue.title, '[실험]') && vars.LEAN_PROJECT_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add to experiment board
+        uses: actions/add-to-project@v2.0.1
+        with:
+          project-url: ${{ vars.LEAN_PROJECT_URL }}
+          github-token: ${{ secrets.PROJECT_TOKEN }}

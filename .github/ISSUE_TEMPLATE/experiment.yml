@@ -1,0 +1,69 @@
+name: 🧪 실험 가설
+description: Lean Startup 실험(가설, 성공 지표, 기간)을 등록합니다
+title: "[실험] "
+labels: ["experiment"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Build → Measure → Learn 한 바퀴를 하나의 이슈로 관리합니다.
+        등록하면 프로젝트 보드의 **Backlog**에 들어가고, 진행에 따라 Running → Analyzing → Shipped로 옮깁니다.
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: 가설
+      description: "'(누구)는 (무엇)을 하면 (지표)가 (얼마나) 좋아질 것이다' 형식"
+      placeholder: 할 일이 많아 미루는 사용자는 '지금 할 일'과 진행률을 보면 완료율이 5%p 이상 오를 것이다
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 근거
+      description: 이 가설을 세운 데이터나 사용자 피드백
+    validations:
+      required: true
+  - type: input
+    id: primary-metric
+    attributes:
+      label: 핵심 지표 (Primary)
+      placeholder: 할 일 완료율 (완료 / 추가)
+    validations:
+      required: true
+  - type: input
+    id: guardrail
+    attributes:
+      label: 가드레일 지표
+      placeholder: 7일 재방문율, 페르소나별 활동 일수
+  - type: textarea
+    id: variants
+    attributes:
+      label: 변형과 노출 제어
+      placeholder: |
+        A: 기본 목록 / B: 집중 모드
+        Feature Flag: todo_focus_experiment (끄면 모두 A)
+    validations:
+      required: true
+  - type: input
+    id: success
+    attributes:
+      label: 성공 기준
+      placeholder: 핵심 지표 p < 0.05로 개선, 가드레일 악화 없음
+    validations:
+      required: true
+  - type: input
+    id: duration
+    attributes:
+      label: 기간과 표본
+      placeholder: 14일, 사용자 200명 (50:50)
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 단계
+      options:
+        - Backlog
+        - Running
+        - Analyzing
+        - Shipped
+    validations:
+      required: true
