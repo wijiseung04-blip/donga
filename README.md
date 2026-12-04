@@ -148,6 +148,16 @@ pip install -r requirements-e2e.txt && python -m playwright install chromium
 pytest e2e --screenshot only-on-failure   # E2E (브라우저 필요)
 ```
 
+## Lean Startup 실험
+
+할 일 앱에 Build → Measure → Learn 사이클을 적용했습니다 → [실험 기록](docs/lean/README.md)
+
+| 단계 | 내용 |
+|---|---|
+| MVP와 사용자 10명 | LLM 페르소나 10명이 실제 브라우저로 사용, 사용성 ✅ 가치 ❌ → [리포트](docs/lean/usability/report.md) |
+| A/B 테스트 | Feature Flag `todo_focus_experiment`로 집중 모드 실험, 사용자 200명 × 14일 → [누적 리포트](docs/lean/experiment/report.md) |
+| 자동화 | 실험 이슈 템플릿, 일일 지표 수집과 주간 리포트 워크플로 |
+
 ## 배포 (Deployment)
 
 | 대상 | 주소 |

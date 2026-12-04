@@ -11,6 +11,7 @@ import os
 import threading
 from datetime import datetime, timezone
 
+from donga_app import flags
 from donga_app.flags import bucket
 
 EXPERIMENTS = {
@@ -21,6 +22,14 @@ EXPERIMENTS = {
             "B": "지금 스터디 시작하기",
         },
     },
+    "todo_focus": {
+        "description": "할 일 화면 집중 모드: 진행률 막대와 '지금 할 일' 강조가 완료율을 높이는가",
+        "variants": {
+            "A": "기본 목록",
+            "B": "집중 모드 (진행률 + 지금 할 일)",
+        },
+        "flag": "todo_focus_experiment",
+    },
 }
 
 _lock = threading.Lock()
@@ -30,6 +39,17 @@ def assign(experiment, user):
     """사용자에게 변형을 배정한다. 변형 이름 순서대로 버킷을 고르게 나눈다."""
     variants = sorted(EXPERIMENTS[experiment]["variants"])
     return variants[bucket(f"exp:{experiment}", user) % len(variants)]
+
+
+def assign_with_flag(experiment, user):
+    """실험을 제어하는 Feature Flag까지 반영해 (변형, 실험 참여 여부)를 돌려준다.
+
+    플래그가 꺼져 있으면 모두 대조군(첫 번째 변형)을 보고 실험에 참여하지 않은 것으로 본다.
+    """
+    flag = EXPERIMENTS[experiment].get("flag")
+    if flag and not flags.is_enabled(flag, user):
+        return sorted(EXPERIMENTS[experiment]["variants"])[0], False
+    return assign(experiment, user), True
 
 
 def variant_content(experiment, variant):

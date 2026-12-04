@@ -1,0 +1,76 @@
+{"type": "analytics_event", "event": "session_started", "user": "p01", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:39:32.257+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p01", "variant": null, "props": {"length": 9}, "version": "dev", "ts": "2026-12-04T01:39:32.558+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p01", "variant": null, "props": {"length": 10}, "version": "dev", "ts": "2026-12-04T01:39:32.847+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p01", "variant": null, "props": {"length": 10}, "version": "dev", "ts": "2026-12-04T01:39:33.161+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p01", "variant": null, "props": {"id": 2}, "version": "dev", "ts": "2026-12-04T01:39:33.495+00:00"}
+{"type": "analytics_event", "event": "filter_changed", "user": "p01", "variant": null, "props": {"filter": "false"}, "version": "dev", "ts": "2026-12-04T01:39:33.832+00:00"}
+{"type": "analytics_event", "event": "todo_deleted", "user": "p01", "variant": null, "props": {"id": 3, "done": false}, "version": "dev", "ts": "2026-12-04T01:39:34.202+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p02", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:39:35.937+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p02", "variant": null, "props": {"length": 10}, "version": "dev", "ts": "2026-12-04T01:39:36.176+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p02", "variant": null, "props": {"length": 10}, "version": "dev", "ts": "2026-12-04T01:39:36.579+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p02", "variant": null, "props": {"length": 9}, "version": "dev", "ts": "2026-12-04T01:39:37.023+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p02", "variant": null, "props": {"length": 11}, "version": "dev", "ts": "2026-12-04T01:39:37.422+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p02", "variant": null, "props": {"length": 11}, "version": "dev", "ts": "2026-12-04T01:39:37.827+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p02", "variant": null, "props": {"id": 1}, "version": "dev", "ts": "2026-12-04T01:39:38.522+00:00"}
+{"type": "analytics_event", "event": "filter_changed", "user": "p02", "variant": null, "props": {"filter": "true"}, "version": "dev", "ts": "2026-12-04T01:39:38.845+00:00"}
+{"type": "analytics_event", "event": "filter_changed", "user": "p02", "variant": null, "props": {"filter": "all"}, "version": "dev", "ts": "2026-12-04T01:39:39.205+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p03", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:39:41.226+00:00"}
+{"type": "analytics_event", "event": "todo_add_failed", "user": "p03", "variant": null, "props": {"reason": "제목을 입력하세요"}, "version": "dev", "ts": "2026-12-04T01:39:41.479+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p03", "variant": null, "props": {"length": 16}, "version": "dev", "ts": "2026-12-04T01:39:45.612+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p03", "variant": null, "props": {"length": 9}, "version": "dev", "ts": "2026-12-04T01:39:47.760+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p03", "variant": null, "props": {"id": 2}, "version": "dev", "ts": "2026-12-04T01:39:48.077+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p03", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:39:48.452+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p04", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:39:50.245+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p04", "variant": null, "props": {"length": 11}, "version": "dev", "ts": "2026-12-04T01:39:50.524+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p04", "variant": null, "props": {"length": 10}, "version": "dev", "ts": "2026-12-04T01:39:50.924+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p04", "variant": null, "props": {"id": 1}, "version": "dev", "ts": "2026-12-04T01:39:51.283+00:00"}
+{"type": "analytics_event", "event": "todo_deleted", "user": "p04", "variant": null, "props": {"id": 1, "done": true}, "version": "dev", "ts": "2026-12-04T01:39:51.644+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p05", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:39:52.910+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p05", "variant": null, "props": {"length": 10}, "version": "dev", "ts": "2026-12-04T01:39:53.180+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p05", "variant": null, "props": {"length": 9}, "version": "dev", "ts": "2026-12-04T01:39:53.576+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p05", "variant": null, "props": {"id": 2}, "version": "dev", "ts": "2026-12-04T01:39:53.934+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p06", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:39:55.228+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p06", "variant": null, "props": {"length": 2}, "version": "dev", "ts": "2026-12-04T01:39:55.448+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p06", "variant": null, "props": {"length": 6}, "version": "dev", "ts": "2026-12-04T01:39:55.786+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p06", "variant": null, "props": {"length": 9}, "version": "dev", "ts": "2026-12-04T01:39:56.173+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p06", "variant": null, "props": {"id": 1}, "version": "dev", "ts": "2026-12-04T01:39:56.534+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p06", "variant": null, "props": {"id": 2}, "version": "dev", "ts": "2026-12-04T01:39:56.869+00:00"}
+{"type": "analytics_event", "event": "todo_deleted", "user": "p06", "variant": null, "props": {"id": 1, "done": true}, "version": "dev", "ts": "2026-12-04T01:39:57.209+00:00"}
+{"type": "analytics_event", "event": "todo_deleted", "user": "p06", "variant": null, "props": {"id": 2, "done": true}, "version": "dev", "ts": "2026-12-04T01:39:57.495+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p07", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:39:58.476+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p07", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:39:58.600+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p07", "variant": null, "props": {"length": 6}, "version": "dev", "ts": "2026-12-04T01:39:58.633+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p07", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:39:58.663+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p07", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:39:58.713+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p07", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:39:58.749+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p07", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:39:58.781+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p07", "variant": null, "props": {"length": 99}, "version": "dev", "ts": "2026-12-04T01:40:00.135+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p07", "variant": null, "props": {"length": 12}, "version": "dev", "ts": "2026-12-04T01:40:00.449+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p07", "variant": null, "props": {"id": 3}, "version": "dev", "ts": "2026-12-04T01:40:00.765+00:00"}
+{"type": "analytics_event", "event": "filter_changed", "user": "p07", "variant": null, "props": {"filter": "true"}, "version": "dev", "ts": "2026-12-04T01:40:01.071+00:00"}
+{"type": "analytics_event", "event": "filter_changed", "user": "p07", "variant": null, "props": {"filter": "false"}, "version": "dev", "ts": "2026-12-04T01:40:01.389+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p08", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:40:02.883+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p08", "variant": null, "props": {"length": 6}, "version": "dev", "ts": "2026-12-04T01:40:03.012+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p08", "variant": null, "props": {"length": 10}, "version": "dev", "ts": "2026-12-04T01:40:03.029+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p08", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:40:03.059+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p08", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:40:03.095+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p08", "variant": null, "props": {"length": 8}, "version": "dev", "ts": "2026-12-04T01:40:03.111+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p08", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:40:03.142+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p08", "variant": null, "props": {"length": 9}, "version": "dev", "ts": "2026-12-04T01:40:03.166+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p08", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:40:03.209+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p08", "variant": null, "props": {"id": 4}, "version": "dev", "ts": "2026-12-04T01:40:04.063+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p09", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:40:05.092+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p09", "variant": null, "props": {"length": 8}, "version": "dev", "ts": "2026-12-04T01:40:06.600+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p09", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:40:07.612+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p09", "variant": null, "props": {"length": 5}, "version": "dev", "ts": "2026-12-04T01:40:08.632+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p09", "variant": null, "props": {"id": 1}, "version": "dev", "ts": "2026-12-04T01:40:08.947+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p09", "variant": null, "props": {"id": 2}, "version": "dev", "ts": "2026-12-04T01:40:09.266+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p09", "variant": null, "props": {"id": 3}, "version": "dev", "ts": "2026-12-04T01:40:09.581+00:00"}
+{"type": "analytics_event", "event": "session_started", "user": "p10", "variant": null, "props": {}, "version": "dev", "ts": "2026-12-04T01:40:10.573+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p10", "variant": null, "props": {"length": 8}, "version": "dev", "ts": "2026-12-04T01:40:10.710+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p10", "variant": null, "props": {"length": 11}, "version": "dev", "ts": "2026-12-04T01:40:11.037+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p10", "variant": null, "props": {"length": 9}, "version": "dev", "ts": "2026-12-04T01:40:11.363+00:00"}
+{"type": "analytics_event", "event": "todo_added", "user": "p10", "variant": null, "props": {"length": 6}, "version": "dev", "ts": "2026-12-04T01:40:11.678+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p10", "variant": null, "props": {"id": 1}, "version": "dev", "ts": "2026-12-04T01:40:12.002+00:00"}
+{"type": "analytics_event", "event": "todo_completed", "user": "p10", "variant": null, "props": {"id": 4}, "version": "dev", "ts": "2026-12-04T01:40:12.313+00:00"}
+{"type": "analytics_event", "event": "filter_changed", "user": "p10", "variant": null, "props": {"filter": "false"}, "version": "dev", "ts": "2026-12-04T01:40:12.622+00:00"}
