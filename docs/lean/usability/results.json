@@ -1,0 +1,797 @@
+{
+  "browser": "msedge",
+  "results": [
+    {
+      "id": "p01",
+      "name": "김민지",
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "goal": "이번 주 과제 3개를 등록하고 끝낸 과제를 완료 처리한다",
+      "steps": [
+        {
+          "action": "add",
+          "title": "자료구조 과제 3",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 328
+        },
+        {
+          "action": "add",
+          "title": "운영체제 퀴즈 준비",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 313
+        },
+        {
+          "action": "add",
+          "title": "캡스톤 회의록 정리",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 328
+        },
+        {
+          "action": "complete",
+          "title": "운영체제 퀴즈 준비",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 328
+        },
+        {
+          "action": "look_for",
+          "feature": "마감일",
+          "keywords": [
+            "마감",
+            "날짜",
+            "기한"
+          ],
+          "ok": false,
+          "detail": "'마감일' 기능을 찾지 못함",
+          "ms": 16
+        },
+        {
+          "action": "filter",
+          "name": "진행 중",
+          "ok": true,
+          "detail": "진행 중 보기: ['자료구조 과제 3', '캡스톤 회의록 정리']",
+          "ms": 343
+        },
+        {
+          "action": "delete",
+          "title": "캡스톤 회의록 정리",
+          "ok": true,
+          "detail": "삭제됨",
+          "ms": 344
+        }
+      ],
+      "core_tasks": 6,
+      "core_tasks_succeeded": 6,
+      "missing_features": [
+        "마감일"
+      ],
+      "final_todos": [
+        "자료구조 과제 3"
+      ],
+      "final_summary": "남은 할 일 1개 / 전체 2개",
+      "console_errors": [],
+      "duration_s": 3.0
+    },
+    {
+      "id": "p02",
+      "name": "박준호",
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "goal": "오전 업무 목록을 만들고 우선순위를 정리하려고 시도한다",
+      "steps": [
+        {
+          "action": "add",
+          "title": "스프린트 계획 회의",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 438
+        },
+        {
+          "action": "add",
+          "title": "디자인 리뷰 피드백",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 390
+        },
+        {
+          "action": "add",
+          "title": "고객 인터뷰 정리",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 407
+        },
+        {
+          "action": "add",
+          "title": "로드맵 문서 업데이트",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 406
+        },
+        {
+          "action": "add",
+          "title": "채용 면접 질문 준비",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 406
+        },
+        {
+          "action": "look_for",
+          "feature": "우선순위",
+          "keywords": [
+            "우선순위",
+            "중요",
+            "별표",
+            "순서"
+          ],
+          "ok": false,
+          "detail": "'우선순위' 기능을 찾지 못함",
+          "ms": 0
+        },
+        {
+          "action": "try_edit",
+          "title": "고객 인터뷰 정리",
+          "ok": false,
+          "detail": "수정 기능 없음 (더블클릭해도 반응 없음)",
+          "ms": 344
+        },
+        {
+          "action": "complete",
+          "title": "스프린트 계획 회의",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 359
+        },
+        {
+          "action": "filter",
+          "name": "완료",
+          "ok": true,
+          "detail": "완료 보기: ['스프린트 계획 회의']",
+          "ms": 360
+        },
+        {
+          "action": "filter",
+          "name": "전체",
+          "ok": true,
+          "detail": "전체 보기: ['스프린트 계획 회의', '디자인 리뷰 피드백', '고객 인터뷰 정리', '로드맵 문서 업데이트', '채용 면접 질문 준비']",
+          "ms": 343
+        }
+      ],
+      "core_tasks": 8,
+      "core_tasks_succeeded": 8,
+      "missing_features": [
+        "우선순위"
+      ],
+      "final_todos": [
+        "스프린트 계획 회의",
+        "디자인 리뷰 피드백",
+        "고객 인터뷰 정리",
+        "로드맵 문서 업데이트",
+        "채용 면접 질문 준비"
+      ],
+      "final_summary": "남은 할 일 4개 / 전체 5개",
+      "console_errors": [],
+      "duration_s": 4.4
+    },
+    {
+      "id": "p03",
+      "name": "이순자",
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "goal": "병원 예약 하나를 적고 지난 일을 완료로 바꾼다",
+      "steps": [
+        {
+          "action": "add_empty",
+          "ok": true,
+          "detail": "빈 입력 안내 문구: '제목을 입력하세요'",
+          "ms": 406
+        },
+        {
+          "action": "add",
+          "title": "목요일 오전 10시 내과 예약",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 4157
+        },
+        {
+          "action": "add",
+          "title": "혈압약 아침 저녁",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 2125
+        },
+        {
+          "action": "complete",
+          "title": "혈압약 아침 저녁",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 312
+        },
+        {
+          "action": "reload",
+          "ok": true,
+          "detail": "새로고침 후 유지됨",
+          "ms": 625
+        },
+        {
+          "action": "look_for",
+          "feature": "글씨 크기 조절",
+          "keywords": [
+            "글씨",
+            "크게",
+            "확대"
+          ],
+          "ok": false,
+          "detail": "'글씨 크기 조절' 기능을 찾지 못함",
+          "ms": 78
+        }
+      ],
+      "core_tasks": 3,
+      "core_tasks_succeeded": 3,
+      "missing_features": [
+        "글씨 크기 조절"
+      ],
+      "final_todos": [
+        "목요일 오전 10시 내과 예약",
+        "혈압약 아침 저녁"
+      ],
+      "final_summary": "남은 할 일 1개 / 전체 2개",
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "duration_s": 8.4
+    },
+    {
+      "id": "p04",
+      "name": "최다은",
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "goal": "작업 2개를 적고 끝난 일은 바로 지운다",
+      "steps": [
+        {
+          "action": "add",
+          "title": "클라이언트 시안 수정",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 484
+        },
+        {
+          "action": "add",
+          "title": "포트폴리오 업데이트",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 375
+        },
+        {
+          "action": "complete",
+          "title": "클라이언트 시안 수정",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 360
+        },
+        {
+          "action": "delete",
+          "title": "클라이언트 시안 수정",
+          "ok": true,
+          "detail": "삭제됨",
+          "ms": 359
+        },
+        {
+          "action": "screenshot",
+          "ok": true,
+          "detail": "화면 저장",
+          "ms": 0
+        }
+      ],
+      "core_tasks": 4,
+      "core_tasks_succeeded": 4,
+      "missing_features": [],
+      "final_todos": [
+        "포트폴리오 업데이트"
+      ],
+      "final_summary": "남은 할 일 1개 / 전체 1개",
+      "console_errors": [],
+      "duration_s": 2.0
+    },
+    {
+      "id": "p05",
+      "name": "정태윤",
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "goal": "휴대폰에서 숙제 2개를 적고 하나를 끝낸다",
+      "steps": [
+        {
+          "action": "add",
+          "title": "수학 익힘책 42쪽",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 421
+        },
+        {
+          "action": "add",
+          "title": "영어 단어 30개",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 407
+        },
+        {
+          "action": "complete",
+          "title": "영어 단어 30개",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 359
+        },
+        {
+          "action": "look_for",
+          "feature": "완료 보상·진행률",
+          "keywords": [
+            "진행률",
+            "%",
+            "달성",
+            "축하"
+          ],
+          "ok": false,
+          "detail": "'완료 보상·진행률' 기능을 찾지 못함",
+          "ms": 16
+        },
+        {
+          "action": "screenshot",
+          "ok": true,
+          "detail": "화면 저장",
+          "ms": 0
+        }
+      ],
+      "core_tasks": 3,
+      "core_tasks_succeeded": 3,
+      "missing_features": [
+        "완료 보상·진행률"
+      ],
+      "final_todos": [
+        "수학 익힘책 42쪽",
+        "영어 단어 30개"
+      ],
+      "final_summary": "남은 할 일 1개 / 전체 2개",
+      "console_errors": [],
+      "duration_s": 1.7
+    },
+    {
+      "id": "p06",
+      "name": "한서연",
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "goal": "장보기 목록을 적고, 산 물건을 완료한 뒤 정리한다",
+      "steps": [
+        {
+          "action": "add",
+          "title": "우유",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 391
+        },
+        {
+          "action": "add",
+          "title": "계란 한 판",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 344
+        },
+        {
+          "action": "add",
+          "title": "둘째 미술 준비물",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 390
+        },
+        {
+          "action": "complete",
+          "title": "우유",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 344
+        },
+        {
+          "action": "complete",
+          "title": "계란 한 판",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 344
+        },
+        {
+          "action": "look_for",
+          "feature": "완료 항목 한꺼번에 지우기",
+          "keywords": [
+            "모두 지우기",
+            "완료 항목 삭제",
+            "정리"
+          ],
+          "ok": false,
+          "detail": "'완료 항목 한꺼번에 지우기' 기능을 찾지 못함",
+          "ms": 0
+        },
+        {
+          "action": "delete",
+          "title": "우유",
+          "ok": true,
+          "detail": "삭제됨",
+          "ms": 312
+        },
+        {
+          "action": "delete",
+          "title": "계란 한 판",
+          "ok": true,
+          "detail": "삭제됨",
+          "ms": 313
+        }
+      ],
+      "core_tasks": 7,
+      "core_tasks_succeeded": 7,
+      "missing_features": [
+        "완료 항목 한꺼번에 지우기"
+      ],
+      "final_todos": [
+        "둘째 미술 준비물"
+      ],
+      "final_summary": "남은 할 일 1개 / 전체 1개",
+      "console_errors": [],
+      "duration_s": 2.9
+    },
+    {
+      "id": "p07",
+      "name": "오성민",
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "goal": "작업 6개를 엔터로 연달아 입력하고 경계값을 시험한다",
+      "steps": [
+        {
+          "action": "rapid_add",
+          "titles": [
+            "PR 리뷰",
+            "API 문서",
+            "캐시 버그",
+            "배포 체크",
+            "로그 정리",
+            "회고 작성"
+          ],
+          "ok": true,
+          "detail": "모두 추가됨",
+          "ms": 1047
+        },
+        {
+          "action": "add",
+          "title": "이 제목은 일부러 아주 길게 써서 백 글자 제한이 있는지 확인하려는 테스트 입력입니다 정말로 길게 계속 이어서 쓰고 있으니 어디서 잘리는지 보자 끝까지 확인해 보고 제한이 있다면 안내 문구가 나오는지까지 살펴볼 생각입니다 하나 둘 셋",
+          "method": "enter",
+          "ok": true,
+          "detail": "100자를 넘는 입력이 경고 없이 잘려 저장됨 (130자 → 99자)",
+          "ms": 813
+        },
+        {
+          "action": "add",
+          "title": "<b>태그</b> 입력",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 312
+        },
+        {
+          "action": "complete",
+          "title": "캐시 버그",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 328
+        },
+        {
+          "action": "filter",
+          "name": "완료",
+          "ok": true,
+          "detail": "완료 보기: ['캐시 버그']",
+          "ms": 297
+        },
+        {
+          "action": "filter",
+          "name": "진행 중",
+          "ok": true,
+          "detail": "진행 중 보기: ['PR 리뷰', 'API 문서', '배포 체크', '로그 정리', '회고 작성', '이 제목은 일부러 아주 길게 써서 백 글자 제한이 있는지 확인하려는 테스트 입력입니다 정말로 길게 계속 이어서 쓰고 있으니 어디서 잘리는지 보자 끝까지 확인해 보고 제한이 있다면', '<b>태그</b> 입력']",
+          "ms": 328
+        },
+        {
+          "action": "try_edit",
+          "title": "API 문서",
+          "ok": false,
+          "detail": "수정 기능 없음 (더블클릭해도 반응 없음)",
+          "ms": 313
+        }
+      ],
+      "core_tasks": 6,
+      "core_tasks_succeeded": 6,
+      "missing_features": [],
+      "final_todos": [
+        "PR 리뷰",
+        "API 문서",
+        "배포 체크",
+        "로그 정리",
+        "회고 작성",
+        "이 제목은 일부러 아주 길게 써서 백 글자 제한이 있는지 확인하려는 테스트 입력입니다 정말로 길게 계속 이어서 쓰고 있으니 어디서 잘리는지 보자 끝까지 확인해 보고 제한이 있다면",
+        "<b>태그</b> 입력"
+      ],
+      "final_summary": "남은 할 일 7개 / 전체 8개",
+      "console_errors": [],
+      "duration_s": 4.0
+    },
+    {
+      "id": "p08",
+      "name": "윤하늘",
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "goal": "떠오르는 일을 적고 그중 하나라도 끝낸다",
+      "steps": [
+        {
+          "action": "rapid_add",
+          "titles": [
+            "보고서 초안",
+            "인스타 콘텐츠 기획",
+            "세금 신고",
+            "치과 예약",
+            "엄마 생신 선물",
+            "운동 등록",
+            "메일 답장 12개",
+            "책상 정리"
+          ],
+          "ok": true,
+          "detail": "모두 추가됨",
+          "ms": 1063
+        },
+        {
+          "action": "look_for",
+          "feature": "지금 할 일 추천",
+          "keywords": [
+            "추천",
+            "다음",
+            "집중",
+            "오늘"
+          ],
+          "ok": false,
+          "detail": "'지금 할 일 추천' 기능을 찾지 못함",
+          "ms": 0
+        },
+        {
+          "action": "complete",
+          "title": "치과 예약",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 328
+        },
+        {
+          "action": "screenshot",
+          "ok": true,
+          "detail": "화면 저장",
+          "ms": 0
+        }
+      ],
+      "core_tasks": 2,
+      "core_tasks_succeeded": 2,
+      "missing_features": [
+        "지금 할 일 추천"
+      ],
+      "final_todos": [
+        "보고서 초안",
+        "인스타 콘텐츠 기획",
+        "세금 신고",
+        "치과 예약",
+        "엄마 생신 선물",
+        "운동 등록",
+        "메일 답장 12개",
+        "책상 정리"
+      ],
+      "final_summary": "남은 할 일 7개 / 전체 8개",
+      "console_errors": [],
+      "duration_s": 1.8
+    },
+    {
+      "id": "p09",
+      "name": "강도현",
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "goal": "마감 체크리스트를 입력하고 모두 체크한다",
+      "steps": [
+        {
+          "action": "add",
+          "title": "원두 재고 확인",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 1718
+        },
+        {
+          "action": "add",
+          "title": "우유 발주",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 1000
+        },
+        {
+          "action": "add",
+          "title": "머신 청소",
+          "method": "click",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 1032
+        },
+        {
+          "action": "complete",
+          "title": "원두 재고 확인",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 312
+        },
+        {
+          "action": "complete",
+          "title": "우유 발주",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 313
+        },
+        {
+          "action": "complete",
+          "title": "머신 청소",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 312
+        },
+        {
+          "action": "look_for",
+          "feature": "반복 항목·템플릿",
+          "keywords": [
+            "반복",
+            "매일",
+            "템플릿",
+            "불러오기"
+          ],
+          "ok": false,
+          "detail": "'반복 항목·템플릿' 기능을 찾지 못함",
+          "ms": 0
+        }
+      ],
+      "core_tasks": 6,
+      "core_tasks_succeeded": 6,
+      "missing_features": [
+        "반복 항목·템플릿"
+      ],
+      "final_todos": [
+        "원두 재고 확인",
+        "우유 발주",
+        "머신 청소"
+      ],
+      "final_summary": "남은 할 일 0개 / 전체 3개",
+      "console_errors": [],
+      "duration_s": 5.1
+    },
+    {
+      "id": "p10",
+      "name": "서지원",
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "goal": "하루 계획을 세우고 저녁에 달성 상황을 확인한다",
+      "steps": [
+        {
+          "action": "add",
+          "title": "토익 LC 1회",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 344
+        },
+        {
+          "action": "add",
+          "title": "자기소개서 1번 문항",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 328
+        },
+        {
+          "action": "add",
+          "title": "코딩테스트 2문제",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 312
+        },
+        {
+          "action": "add",
+          "title": "30분 걷기",
+          "method": "enter",
+          "ok": true,
+          "detail": "추가됨",
+          "ms": 328
+        },
+        {
+          "action": "complete",
+          "title": "토익 LC 1회",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 313
+        },
+        {
+          "action": "complete",
+          "title": "30분 걷기",
+          "ok": true,
+          "detail": "완료 표시됨",
+          "ms": 312
+        },
+        {
+          "action": "read_summary",
+          "ok": true,
+          "detail": "요약 문구: '남은 할 일 2개 / 전체 4개'",
+          "ms": 0
+        },
+        {
+          "action": "filter",
+          "name": "진행 중",
+          "ok": true,
+          "detail": "진행 중 보기: ['자기소개서 1번 문항', '코딩테스트 2문제']",
+          "ms": 329
+        }
+      ],
+      "core_tasks": 7,
+      "core_tasks_succeeded": 7,
+      "missing_features": [],
+      "final_todos": [
+        "자기소개서 1번 문항",
+        "코딩테스트 2문제"
+      ],
+      "final_summary": "남은 할 일 2개 / 전체 4개",
+      "console_errors": [],
+      "duration_s": 2.6
+    }
+  ]
+}

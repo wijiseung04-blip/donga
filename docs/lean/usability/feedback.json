@@ -1,0 +1,88 @@
+{
+  "generated_by": "Claude Opus 5.5 (Claude Code 세션 안에서 페르소나를 연기해 작성, API 호출 없음)",
+  "generated_at": "2026-12-04",
+  "method": "personas-prompt.md의 '피드백 작성 프롬프트'에 따라, results.json의 단계별 실행 기록과 screens/의 마지막 화면만 근거로 작성",
+  "scales": {"ease": "쉬움 1~5", "usefulness": "유용함 1~5", "return_intent": "다시 쓸 의향 1~5", "nps": "추천 의향 0~10"},
+  "feedback": [
+    {
+      "id": "p01", "name": "김민지",
+      "ease": 5, "usefulness": 3, "return_intent": 4, "nps": 7,
+      "liked": ["엔터만 치면 바로 추가돼서 과제 3개를 금방 적었어요", "설치나 가입 없이 바로 써서 좋아요"],
+      "disliked": ["마감일을 적을 데가 없어서 '자료구조 과제 3'이 언제까지인지 따로 기억해야 해요"],
+      "top_request": "마감일",
+      "evidence": ["add ×3 (enter) 성공", "look_for 마감일: 찾지 못함"]
+    },
+    {
+      "id": "p02", "name": "박준호",
+      "ease": 4, "usefulness": 3, "return_intent": 3, "nps": 5,
+      "liked": ["완료·진행 중 보기로 걸러 볼 수 있는 건 쓸 만해요"],
+      "disliked": ["다섯 개를 적어 놓고 보니 뭐부터 해야 할지 화면이 알려 주지 않아요", "제목을 고치려고 더블클릭했는데 아무 반응이 없어서 지우고 다시 써야 해요"],
+      "top_request": "우선순위 또는 '다음 할 일' 표시",
+      "evidence": ["look_for 우선순위: 찾지 못함", "try_edit: 수정 기능 없음"]
+    },
+    {
+      "id": "p03", "name": "이순자",
+      "ease": 3, "usefulness": 4, "return_intent": 4, "nps": 7,
+      "liked": ["아무것도 안 쓰고 눌렀더니 '제목을 입력하세요'라고 쉽게 알려 줘서 안심됐어요", "새로고침해도 적어 둔 게 그대로 있어요"],
+      "disliked": ["글씨와 네모 칸(체크박스)이 작아서 눈을 가까이 대야 해요"],
+      "top_request": "글씨 크게 보기",
+      "evidence": ["add_empty: 안내 문구 '제목을 입력하세요'", "reload: 유지됨", "look_for 글씨 크기 조절: 찾지 못함", "소요 7.8초 (가장 느림)"]
+    },
+    {
+      "id": "p04", "name": "최다은",
+      "ease": 5, "usefulness": 4, "return_intent": 5, "nps": 9,
+      "liked": ["군더더기가 없어요. 적고, 체크하고, 지우면 끝", "삭제할 때 확인 창이 안 떠서 빨라요"],
+      "disliked": ["딱히 없어요. 대신 진행률이나 배지 같은 장식이 붙으면 바로 안 쓸 거예요"],
+      "top_request": "지금처럼 단순하게 유지",
+      "evidence": ["핵심 작업 4/4, 1.7초", "screens/p04.png: 항목 1개만 남은 단순한 화면"]
+    },
+    {
+      "id": "p05", "name": "정태윤",
+      "ease": 4, "usefulness": 3, "return_intent": 2, "nps": 5,
+      "liked": ["폰 화면에 딱 맞게 나와요"],
+      "disliked": ["체크 칸이 너무 작아서 손가락으로 누르기 힘들어요", "단어 30개 다 외웠는데 줄만 그어지고 아무 반응이 없어서 좀 심심해요"],
+      "top_request": "끝냈을 때 보이는 진행률이나 축하",
+      "evidence": ["390×844 모바일 화면", "screens/p05.png: 체크박스가 글자보다 작음", "look_for 진행률·보상: 찾지 못함"]
+    },
+    {
+      "id": "p06", "name": "한서연",
+      "ease": 4, "usefulness": 3, "return_intent": 3, "nps": 6,
+      "liked": ["엔터로 연달아 적을 수 있어서 지하철에서도 금방 적었어요"],
+      "disliked": ["산 물건을 하나씩 '삭제' 눌러서 지워야 해서 번거로워요"],
+      "top_request": "완료한 항목 한꺼번에 지우기",
+      "evidence": ["add ×3 (enter) 성공", "look_for 완료 항목 한꺼번에 지우기: 찾지 못함", "delete ×2 수동"]
+    },
+    {
+      "id": "p07", "name": "오성민",
+      "ease": 4, "usefulness": 3, "return_intent": 3, "nps": 6,
+      "liked": ["엔터로 6개를 연달아 쳐도 하나도 빠지지 않았어요", "<b>태그</b>를 넣어 봤는데 글자 그대로 나와서 안전해 보여요"],
+      "disliked": ["130자를 넣었더니 아무 말 없이 99자로 잘려서 저장됐어요", "제목 수정이 안 돼요"],
+      "top_request": "제목 수정과 글자 수 제한 안내",
+      "evidence": ["rapid_add 6개: 모두 추가됨", "add 130자: 경고 없이 99자로 저장", "try_edit: 수정 기능 없음"]
+    },
+    {
+      "id": "p08", "name": "윤하늘",
+      "ease": 4, "usefulness": 2, "return_intent": 2, "nps": 3,
+      "liked": ["떠오르는 걸 막 적을 수 있어서 머리가 좀 비워졌어요"],
+      "disliked": ["8개가 다 똑같이 늘어서 있으니까 오히려 더 압도돼요. 결국 제일 쉬운 치과 예약 하나만 했어요"],
+      "top_request": "지금 할 일 하나만 크게 보여 주기",
+      "evidence": ["rapid_add 8개", "look_for 지금 할 일 추천: 찾지 못함", "complete 1/8", "screens/p08.png: 8개 항목이 같은 모양으로 나열"]
+    },
+    {
+      "id": "p09", "name": "강도현",
+      "ease": 4, "usefulness": 3, "return_intent": 3, "nps": 5,
+      "liked": ["마감 체크리스트로 쓰니까 하나씩 체크하는 맛이 있네요"],
+      "disliked": ["원두·우유·청소는 매일 똑같은데 매일 다시 쳐야 해요"],
+      "top_request": "매일 반복되는 항목 저장",
+      "evidence": ["complete 3/3", "look_for 반복 항목·템플릿: 찾지 못함", "모바일, 입력 5.2초"]
+    },
+    {
+      "id": "p10", "name": "서지원",
+      "ease": 5, "usefulness": 3, "return_intent": 4, "nps": 7,
+      "liked": ["'남은 할 일 2개 / 전체 4개'로 오늘 얼마나 했는지 알 수 있어요"],
+      "disliked": ["그 요약이 맨 아래 작은 회색 글씨라 잘 안 보이고, 달성률은 제가 계산해야 해요"],
+      "top_request": "하루 달성률(진행률) 크게 보기",
+      "evidence": ["read_summary: '남은 할 일 2개 / 전체 4개'", "complete 2/4"]
+    }
+  ]
+}

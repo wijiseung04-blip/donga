@@ -1,0 +1,760 @@
+{
+  "generated_by": "Claude Opus 5.5 (Claude Code 세션 안에서 LLM으로 직접 생성)",
+  "generated_at": "2026-12-04",
+  "prompt_file": "personas-prompt.md",
+  "note": "가상의 인물입니다. 실존 인물과 관계없습니다. usage_pattern 수치는 14일 A/B 시뮬레이션에서 각 페르소나 사용자의 행동 확률로 쓰입니다. focus_mode_response는 사용성 테스트 피드백을 본 뒤, 각 페르소나가 집중 모드(변형 B)에 어떻게 반응할지 LLM이 예측한 가정값입니다.",
+  "personas": [
+    {
+      "id": "p01",
+      "name": "김민지",
+      "age": 21,
+      "occupation": "대학생 (컴퓨터공학 3학년)",
+      "tech_literacy": "높음",
+      "device": "desktop",
+      "context": "과목 6개의 과제·퀴즈 마감을 놓치지 않으려고 매일 아침과 밤에 할 일을 정리한다.",
+      "goals": [
+        "과제 마감 관리",
+        "빠른 입력"
+      ],
+      "frustrations": [
+        "앱 설치·회원가입이 귀찮음",
+        "마감일을 따로 적을 곳이 없음"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 2,
+        "todos_per_session": [
+          2,
+          4
+        ],
+        "complete_rate": 0.75,
+        "delete_rate": 0.1,
+        "input_mistake_rate": 0.03,
+        "filter_rate": 0.3,
+        "daily_return_rate": 0.9
+      },
+      "usability_scenario": {
+        "goal": "이번 주 과제 3개를 등록하고 끝낸 과제를 완료 처리한다",
+        "steps": [
+          {
+            "action": "add",
+            "title": "자료구조 과제 3",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "운영체제 퀴즈 준비",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "캡스톤 회의록 정리",
+            "method": "enter"
+          },
+          {
+            "action": "complete",
+            "title": "운영체제 퀴즈 준비"
+          },
+          {
+            "action": "look_for",
+            "feature": "마감일",
+            "keywords": [
+              "마감",
+              "날짜",
+              "기한"
+            ]
+          },
+          {
+            "action": "filter",
+            "name": "진행 중"
+          },
+          {
+            "action": "delete",
+            "title": "캡스톤 회의록 정리"
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.03,
+        "daily_return_rate_delta": 0.0,
+        "reason": "진행률은 조금 도움이 되지만 정말 필요한 건 마감일이라 큰 변화는 없다"
+      }
+    },
+    {
+      "id": "p02",
+      "name": "박준호",
+      "age": 34,
+      "occupation": "IT 회사 프로덕트 매니저",
+      "tech_literacy": "높음",
+      "device": "desktop",
+      "context": "아침에 하루 업무를 8~10개 몰아서 적고, 회의 사이사이에 하나씩 처리한다.",
+      "goals": [
+        "중요한 일부터 처리",
+        "하루 진행 상황 파악"
+      ],
+      "frustrations": [
+        "할 일이 많으면 무엇부터 할지 모르겠음",
+        "제목을 고칠 수 없으면 지우고 다시 써야 함"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 3,
+        "todos_per_session": [
+          3,
+          6
+        ],
+        "complete_rate": 0.55,
+        "delete_rate": 0.05,
+        "input_mistake_rate": 0.02,
+        "filter_rate": 0.5,
+        "daily_return_rate": 0.85
+      },
+      "usability_scenario": {
+        "goal": "오전 업무 목록을 만들고 우선순위를 정리하려고 시도한다",
+        "steps": [
+          {
+            "action": "add",
+            "title": "스프린트 계획 회의",
+            "method": "click"
+          },
+          {
+            "action": "add",
+            "title": "디자인 리뷰 피드백",
+            "method": "click"
+          },
+          {
+            "action": "add",
+            "title": "고객 인터뷰 정리",
+            "method": "click"
+          },
+          {
+            "action": "add",
+            "title": "로드맵 문서 업데이트",
+            "method": "click"
+          },
+          {
+            "action": "add",
+            "title": "채용 면접 질문 준비",
+            "method": "click"
+          },
+          {
+            "action": "look_for",
+            "feature": "우선순위",
+            "keywords": [
+              "우선순위",
+              "중요",
+              "별표",
+              "순서"
+            ]
+          },
+          {
+            "action": "try_edit",
+            "title": "고객 인터뷰 정리"
+          },
+          {
+            "action": "complete",
+            "title": "스프린트 계획 회의"
+          },
+          {
+            "action": "filter",
+            "name": "완료"
+          },
+          {
+            "action": "filter",
+            "name": "전체"
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.08,
+        "daily_return_rate_delta": 0.03,
+        "reason": "'지금 할 일'이 우선순위 기능을 일부 대신해 처리 순서를 잡아 준다"
+      }
+    },
+    {
+      "id": "p03",
+      "name": "이순자",
+      "age": 67,
+      "occupation": "은퇴 (전직 초등학교 교사)",
+      "tech_literacy": "낮음",
+      "device": "desktop",
+      "context": "병원 예약·약 먹을 시간을 잊지 않으려고 딸이 알려 준 웹페이지를 쓴다. 천천히 한 글자씩 입력한다.",
+      "goals": [
+        "약속과 복약 기억",
+        "실수해도 겁나지 않는 화면"
+      ],
+      "frustrations": [
+        "글씨가 작음",
+        "버튼을 잘못 누를까 걱정",
+        "오류 메시지가 어렵게 쓰여 있으면 당황함"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 1,
+        "todos_per_session": [
+          1,
+          2
+        ],
+        "complete_rate": 0.8,
+        "delete_rate": 0.02,
+        "input_mistake_rate": 0.25,
+        "filter_rate": 0.02,
+        "daily_return_rate": 0.7
+      },
+      "usability_scenario": {
+        "goal": "병원 예약 하나를 적고 지난 일을 완료로 바꾼다",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "typing_delay_ms": 180,
+        "steps": [
+          {
+            "action": "add_empty"
+          },
+          {
+            "action": "add",
+            "title": "목요일 오전 10시 내과 예약",
+            "method": "click"
+          },
+          {
+            "action": "add",
+            "title": "혈압약 아침 저녁",
+            "method": "click"
+          },
+          {
+            "action": "complete",
+            "title": "혈압약 아침 저녁"
+          },
+          {
+            "action": "reload"
+          },
+          {
+            "action": "look_for",
+            "feature": "글씨 크기 조절",
+            "keywords": [
+              "글씨",
+              "크게",
+              "확대"
+            ]
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.0,
+        "daily_return_rate_delta": -0.02,
+        "reason": "화면 요소가 늘어 약간 부담스럽지만 쓰는 방식은 그대로다"
+      }
+    },
+    {
+      "id": "p04",
+      "name": "최다은",
+      "age": 28,
+      "occupation": "프리랜서 UI 디자이너",
+      "tech_literacy": "높음",
+      "device": "desktop",
+      "context": "기능이 많은 앱에 지쳐서 단순한 도구만 쓴다. 화면이 조금이라도 복잡해지면 바로 떠난다.",
+      "goals": [
+        "군더더기 없는 화면",
+        "빠르게 적고 지우기"
+      ],
+      "frustrations": [
+        "알림·배지·진행률 같은 장식",
+        "회원가입 강요"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 2,
+        "todos_per_session": [
+          1,
+          3
+        ],
+        "complete_rate": 0.7,
+        "delete_rate": 0.4,
+        "input_mistake_rate": 0.02,
+        "filter_rate": 0.05,
+        "daily_return_rate": 0.8
+      },
+      "usability_scenario": {
+        "goal": "작업 2개를 적고 끝난 일은 바로 지운다",
+        "steps": [
+          {
+            "action": "add",
+            "title": "클라이언트 시안 수정",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "포트폴리오 업데이트",
+            "method": "enter"
+          },
+          {
+            "action": "complete",
+            "title": "클라이언트 시안 수정"
+          },
+          {
+            "action": "delete",
+            "title": "클라이언트 시안 수정"
+          },
+          {
+            "action": "screenshot"
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": -0.02,
+        "daily_return_rate_delta": -0.15,
+        "reason": "진행률 막대 같은 장식을 싫어해 사용을 줄이거나 떠난다"
+      }
+    },
+    {
+      "id": "p05",
+      "name": "정태윤",
+      "age": 16,
+      "occupation": "고등학생",
+      "tech_literacy": "보통",
+      "device": "mobile",
+      "context": "휴대폰으로만 인터넷을 쓴다. 숙제와 학원 일정을 적지만 며칠씩 잊고 안 들어오기도 한다.",
+      "goals": [
+        "숙제 안 빼먹기",
+        "끝낼 때 뿌듯함"
+      ],
+      "frustrations": [
+        "재미없으면 금방 안 씀",
+        "작은 버튼"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 1,
+        "todos_per_session": [
+          1,
+          3
+        ],
+        "complete_rate": 0.5,
+        "delete_rate": 0.1,
+        "input_mistake_rate": 0.08,
+        "filter_rate": 0.1,
+        "daily_return_rate": 0.55
+      },
+      "usability_scenario": {
+        "goal": "휴대폰에서 숙제 2개를 적고 하나를 끝낸다",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "steps": [
+          {
+            "action": "add",
+            "title": "수학 익힘책 42쪽",
+            "method": "click"
+          },
+          {
+            "action": "add",
+            "title": "영어 단어 30개",
+            "method": "click"
+          },
+          {
+            "action": "complete",
+            "title": "영어 단어 30개"
+          },
+          {
+            "action": "look_for",
+            "feature": "완료 보상·진행률",
+            "keywords": [
+              "진행률",
+              "%",
+              "달성",
+              "축하"
+            ]
+          },
+          {
+            "action": "screenshot"
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.1,
+        "daily_return_rate_delta": 0.1,
+        "reason": "진행률과 '모두 끝냈어요' 축하가 동기부여가 되어 더 자주 들어온다"
+      }
+    },
+    {
+      "id": "p06",
+      "name": "한서연",
+      "age": 41,
+      "occupation": "회사원 (워킹맘, 초등학생 자녀 2명)",
+      "tech_literacy": "보통",
+      "device": "mobile",
+      "context": "출퇴근 지하철에서 장보기·준비물·가족 일정을 빠르게 적고, 끝난 일은 한꺼번에 지운다.",
+      "goals": [
+        "짧은 시간에 빨리 적기",
+        "끝난 일 정리"
+      ],
+      "frustrations": [
+        "완료한 항목을 하나씩 지우기 번거로움",
+        "여러 단계를 거쳐야 하는 입력"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 2,
+        "todos_per_session": [
+          2,
+          5
+        ],
+        "complete_rate": 0.7,
+        "delete_rate": 0.5,
+        "input_mistake_rate": 0.05,
+        "filter_rate": 0.15,
+        "daily_return_rate": 0.85
+      },
+      "usability_scenario": {
+        "goal": "장보기 목록을 적고, 산 물건을 완료한 뒤 정리한다",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "steps": [
+          {
+            "action": "add",
+            "title": "우유",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "계란 한 판",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "둘째 미술 준비물",
+            "method": "enter"
+          },
+          {
+            "action": "complete",
+            "title": "우유"
+          },
+          {
+            "action": "complete",
+            "title": "계란 한 판"
+          },
+          {
+            "action": "look_for",
+            "feature": "완료 항목 한꺼번에 지우기",
+            "keywords": [
+              "모두 지우기",
+              "완료 항목 삭제",
+              "정리"
+            ]
+          },
+          {
+            "action": "delete",
+            "title": "우유"
+          },
+          {
+            "action": "delete",
+            "title": "계란 한 판"
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.02,
+        "daily_return_rate_delta": 0.0,
+        "reason": "관심사는 완료 항목 일괄 삭제라 집중 모드 효과는 작다"
+      }
+    },
+    {
+      "id": "p07",
+      "name": "오성민",
+      "age": 25,
+      "occupation": "백엔드 개발자",
+      "tech_literacy": "매우 높음",
+      "device": "desktop",
+      "context": "키보드만으로 빠르게 쓰는 도구를 좋아하고, 새 도구를 쓰면 일부러 경계값을 넣어 본다.",
+      "goals": [
+        "키보드만으로 조작",
+        "대량 입력"
+      ],
+      "frustrations": [
+        "마우스를 꼭 써야 하는 UI",
+        "입력 제한을 알려 주지 않는 것"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 3,
+        "todos_per_session": [
+          4,
+          8
+        ],
+        "complete_rate": 0.65,
+        "delete_rate": 0.2,
+        "input_mistake_rate": 0.04,
+        "filter_rate": 0.35,
+        "daily_return_rate": 0.75
+      },
+      "usability_scenario": {
+        "goal": "작업 6개를 엔터로 연달아 입력하고 경계값을 시험한다",
+        "steps": [
+          {
+            "action": "rapid_add",
+            "titles": [
+              "PR 리뷰",
+              "API 문서",
+              "캐시 버그",
+              "배포 체크",
+              "로그 정리",
+              "회고 작성"
+            ]
+          },
+          {
+            "action": "add",
+            "title": "이 제목은 일부러 아주 길게 써서 백 글자 제한이 있는지 확인하려는 테스트 입력입니다 정말로 길게 계속 이어서 쓰고 있으니 어디서 잘리는지 보자 끝까지 확인해 보고 제한이 있다면 안내 문구가 나오는지까지 살펴볼 생각입니다 하나 둘 셋",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "<b>태그</b> 입력",
+            "method": "enter"
+          },
+          {
+            "action": "complete",
+            "title": "캐시 버그"
+          },
+          {
+            "action": "filter",
+            "name": "완료"
+          },
+          {
+            "action": "filter",
+            "name": "진행 중"
+          },
+          {
+            "action": "try_edit",
+            "title": "API 문서"
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.0,
+        "daily_return_rate_delta": -0.02,
+        "reason": "키보드 중심 사용에는 불필요한 영역이라 거의 영향 없다"
+      }
+    },
+    {
+      "id": "p08",
+      "name": "윤하늘",
+      "age": 30,
+      "occupation": "마케터 (주의력 결핍 성향)",
+      "tech_literacy": "보통",
+      "device": "desktop",
+      "context": "생각나는 대로 할 일을 잔뜩 적지만 무엇부터 할지 몰라 미루는 일이 많다.",
+      "goals": [
+        "지금 할 한 가지에 집중",
+        "미루기 줄이기"
+      ],
+      "frustrations": [
+        "긴 목록을 보면 압도됨",
+        "다 못 끝내면 죄책감"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 2,
+        "todos_per_session": [
+          4,
+          8
+        ],
+        "complete_rate": 0.3,
+        "delete_rate": 0.05,
+        "input_mistake_rate": 0.06,
+        "filter_rate": 0.1,
+        "daily_return_rate": 0.6
+      },
+      "usability_scenario": {
+        "goal": "떠오르는 일을 적고 그중 하나라도 끝낸다",
+        "steps": [
+          {
+            "action": "rapid_add",
+            "titles": [
+              "보고서 초안",
+              "인스타 콘텐츠 기획",
+              "세금 신고",
+              "치과 예약",
+              "엄마 생신 선물",
+              "운동 등록",
+              "메일 답장 12개",
+              "책상 정리"
+            ]
+          },
+          {
+            "action": "look_for",
+            "feature": "지금 할 일 추천",
+            "keywords": [
+              "추천",
+              "다음",
+              "집중",
+              "오늘"
+            ]
+          },
+          {
+            "action": "complete",
+            "title": "치과 예약"
+          },
+          {
+            "action": "screenshot"
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.2,
+        "daily_return_rate_delta": 0.12,
+        "reason": "긴 목록 대신 '지금 할 일' 하나에 집중할 수 있어 가장 크게 도움을 받는다"
+      }
+    },
+    {
+      "id": "p09",
+      "name": "강도현",
+      "age": 45,
+      "occupation": "동네 카페 사장",
+      "tech_literacy": "낮음",
+      "device": "mobile",
+      "context": "마감 후 매일 같은 발주·재고 체크리스트를 확인한다. 같은 항목을 매일 다시 입력하는 것이 번거롭다.",
+      "goals": [
+        "매일 반복하는 체크리스트",
+        "직원과 공유"
+      ],
+      "frustrations": [
+        "매일 같은 걸 다시 써야 함",
+        "용어가 낯선 앱"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 1,
+        "todos_per_session": [
+          4,
+          6
+        ],
+        "complete_rate": 0.9,
+        "delete_rate": 0.6,
+        "input_mistake_rate": 0.1,
+        "filter_rate": 0.0,
+        "daily_return_rate": 0.8
+      },
+      "usability_scenario": {
+        "goal": "마감 체크리스트를 입력하고 모두 체크한다",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "typing_delay_ms": 120,
+        "steps": [
+          {
+            "action": "add",
+            "title": "원두 재고 확인",
+            "method": "click"
+          },
+          {
+            "action": "add",
+            "title": "우유 발주",
+            "method": "click"
+          },
+          {
+            "action": "add",
+            "title": "머신 청소",
+            "method": "click"
+          },
+          {
+            "action": "complete",
+            "title": "원두 재고 확인"
+          },
+          {
+            "action": "complete",
+            "title": "우유 발주"
+          },
+          {
+            "action": "complete",
+            "title": "머신 청소"
+          },
+          {
+            "action": "look_for",
+            "feature": "반복 항목·템플릿",
+            "keywords": [
+              "반복",
+              "매일",
+              "템플릿",
+              "불러오기"
+            ]
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.0,
+        "daily_return_rate_delta": 0.0,
+        "reason": "매일 체크리스트를 이미 다 끝내므로 변화 없다"
+      }
+    },
+    {
+      "id": "p10",
+      "name": "서지원",
+      "age": 23,
+      "occupation": "취업 준비생",
+      "tech_literacy": "보통",
+      "device": "desktop",
+      "context": "아침에 하루 계획을 세우고 밤에 얼마나 지켰는지 돌아본다. 진행 상황이 눈에 보여야 의욕이 난다.",
+      "goals": [
+        "하루 계획 달성률 확인",
+        "꾸준함"
+      ],
+      "frustrations": [
+        "얼마나 했는지 한눈에 안 보임",
+        "기록이 하루 지나면 의미 없음"
+      ],
+      "usage_pattern": {
+        "sessions_per_day": 2,
+        "todos_per_session": [
+          3,
+          5
+        ],
+        "complete_rate": 0.6,
+        "delete_rate": 0.1,
+        "input_mistake_rate": 0.03,
+        "filter_rate": 0.25,
+        "daily_return_rate": 0.8
+      },
+      "usability_scenario": {
+        "goal": "하루 계획을 세우고 저녁에 달성 상황을 확인한다",
+        "steps": [
+          {
+            "action": "add",
+            "title": "토익 LC 1회",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "자기소개서 1번 문항",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "코딩테스트 2문제",
+            "method": "enter"
+          },
+          {
+            "action": "add",
+            "title": "30분 걷기",
+            "method": "enter"
+          },
+          {
+            "action": "complete",
+            "title": "토익 LC 1회"
+          },
+          {
+            "action": "complete",
+            "title": "30분 걷기"
+          },
+          {
+            "action": "read_summary"
+          },
+          {
+            "action": "filter",
+            "name": "진행 중"
+          }
+        ]
+      },
+      "focus_mode_response": {
+        "complete_rate_delta": 0.1,
+        "daily_return_rate_delta": 0.08,
+        "reason": "하루 달성률이 크게 보여 계획을 끝까지 지키려 한다"
+      }
+    }
+  ]
+}
