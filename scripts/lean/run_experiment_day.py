@@ -75,24 +75,40 @@ def visits_on(uid, join_day, return_rate, day, seed):
 
 
 class Client:
-    def __init__(self, base_url, user):
+    """운영 서비스 호출. 일시적인 오류(429, 5xx, 연결 실패, JSON이 아닌 응답)는 간격을 늘려 다시 시도한다."""
+
+    RETRIES = 5
+    RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+    def __init__(self, base_url, user, sleep=time.sleep):
         self.base_url, self.user = base_url.rstrip("/"), user
+        self.sleep = sleep
+        self.retried = 0
 
     def call(self, method, path, body=None):
         data = json.dumps(body).encode() if body is not None else None
-        request = urllib.request.Request(self.base_url + path, data=data, method=method,
-                                         headers={"Content-Type": "application/json", "X-User-Id": self.user})
-        for attempt in range(3):
+        last = (0, {})
+        for attempt in range(self.RETRIES):
+            request = urllib.request.Request(self.base_url + path, data=data, method=method,
+                                             headers={"Content-Type": "application/json", "X-User-Id": self.user})
             try:
                 with urllib.request.urlopen(request, timeout=15) as response:
                     payload = response.read()
                     return response.status, json.loads(payload) if payload else None
             except urllib.error.HTTPError as exc:
-                return exc.code, json.loads(exc.read() or b"{}")
-            except (urllib.error.URLError, TimeoutError):
-                if attempt == 2:
-                    raise
-                time.sleep(2 * (attempt + 1))
+                status, payload = exc.code, exc.read()
+                try:
+                    parsed = json.loads(payload or b"{}")
+                except ValueError:
+                    parsed = None   # Cloud Run 앞단의 HTML 오류 페이지 등
+                if status not in self.RETRY_STATUSES and parsed is not None:
+                    return status, parsed
+                last = (status, parsed or {})
+            except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as exc:
+                last = (0, {"error": str(exc)})
+            self.retried += 1
+            self.sleep(min(30, 2 ** attempt))
+        return last
 
 
 def simulate_user_day(client, persona, variant, pattern, day, rng, log):
@@ -134,7 +150,7 @@ def run_day(day, base_url, per_persona, seed, out_dir):
     out = Path(out_dir) / f"day-{day:02d}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     lines = []
-    summary = {"A": {"visitors": 0}, "B": {"visitors": 0}}
+    summary = {"A": {"visitors": 0}, "B": {"visitors": 0}, "retried": 0}
 
     for uid, persona, join_day in users(personas, per_persona, seed):
         client = Client(base_url, uid)
@@ -151,6 +167,7 @@ def run_day(day, base_url, per_persona, seed, out_dir):
         lines.append({**base, "event": "exposure", "props": {}})
         rng = random.Random(f"{seed}:act:{uid}:{day}")
         simulate_user_day(client, persona, variant, pattern, day, rng, lambda e: lines.append({**base, **e}))
+        summary["retried"] += client.retried
 
     ran_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with out.open("w", encoding="utf-8") as f:
@@ -201,7 +218,7 @@ def main(argv=None):
             server.server_close()
 
     print(f"{day}일차 완료: 방문 A {summary['A']['visitors']}명 / B {summary['B']['visitors']}명, "
-          f"이벤트 {count}건, {time.monotonic() - started:.0f}초 → {out}")
+          f"이벤트 {count}건, 재시도 {summary['retried']}회, {time.monotonic() - started:.0f}초 → {out}")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write(f"day={day}\n")
