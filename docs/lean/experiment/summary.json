@@ -1,0 +1,39 @@
+{
+  "last_day": 1,
+  "decision": [
+    "진행 중",
+    "1/14일차. 결론은 14일차 이후에 냅니다."
+  ],
+  "completion_test": {
+    "a": 0.37142857142857144,
+    "b": 0.3991769547325103,
+    "lift_pp": 2.7748383303938864,
+    "z": 0.4869537432977998,
+    "p": 0.6262911117079428
+  },
+  "retention_test": null,
+  "variants": {
+    "A": {
+      "users": 17,
+      "visits": 17,
+      "added": 105,
+      "completed": 39,
+      "completion": 0.37142857142857144,
+      "eligible_d7": 0,
+      "retained_d7": 0,
+      "add_failed_rate": 0.045454545454545456,
+      "days_per_user": 1.0
+    },
+    "B": {
+      "users": 26,
+      "visits": 26,
+      "added": 243,
+      "completed": 97,
+      "completion": 0.3991769547325103,
+      "eligible_d7": 0,
+      "retained_d7": 0,
+      "add_failed_rate": 0.054474708171206226,
+      "days_per_user": 1.0
+    }
+  }
+}
