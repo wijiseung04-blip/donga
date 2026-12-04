@@ -13,6 +13,10 @@ Cloud Run 같은 컨테이너 플랫폼에서 실행하기 위한 최소 서버�
 - PATCH  /todos/<id>  제목·완료 여부 수정 {"title": "...", "done": true}
 - DELETE /todos/<id>  삭제 → 204
 - GET    /app         할 일 화면(HTML). 위 /todos API를 사용한다 (E2E 테스트 대상)
+- GET    /assign      실험 변형 배정 (?experiment=todo_focus&user=) → {variant, enrolled}. 참여 시 노출 기록
+- POST   /track       사용 행동 이벤트 기록 {"event": "todo_added", "props": {...}} → 202
+
+/todos 계열은 사용자(?user= 또는 X-User-Id)마다 저장소가 따로 있다. 사용자가 없으면 공용 저장소를 쓴다.
 - GET  /healthz  헬스체크용 상태(JSON). 컨테이너 내부 probe용
 - GET  /health   /healthz와 같은 응답. Cloud Run은 z로 끝나는 일부 경로를
                  외부에서 받지 않으므로 외부 헬스체크는 이 경로를 사용한다
@@ -24,12 +28,13 @@ import json
 import os
 import random
 import socketserver
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from donga_app import experiments, flags
+from donga_app import analytics, experiments, flags
 from donga_app.main import greet
 from donga_app.todos import TodoNotFound, TodoStore
 
@@ -68,7 +73,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/todos":
             self._list_todos(query)
         elif path.startswith("/todos/"):
-            self._todo_item(path, lambda todo_id: self.server.todos.get(todo_id), 200)
+            self._todo_item(path, lambda todo_id: self._store().get(todo_id), 200)
+        elif path == "/assign":
+            self._assign(query, user)
         elif path == "/app":
             self._send_body(200, TODO_PAGE.read_bytes(), "text/html; charset=utf-8")
         else:
@@ -78,6 +85,9 @@ class Handler(BaseHTTPRequestHandler):
         path, query, user = self._parse()
         if path == "/todos":
             self._create_todo()
+            return
+        if path == "/track":
+            self._track(user)
             return
         experiment = (query.get("experiment") or [EXPERIMENT])[0]
         if path != "/convert":
@@ -95,20 +105,56 @@ class Handler(BaseHTTPRequestHandler):
         if body is None:
             return
         fields = {key: body[key] for key in ("title", "done") if key in body}
-        self._todo_item(path, lambda todo_id: self.server.todos.update(todo_id, **fields), 200)
+        self._todo_item(path, lambda todo_id: self._store().update(todo_id, **fields), 200)
 
     def do_DELETE(self):
         path, _, _ = self._parse()
-        self._todo_item(path, self.server.todos.delete, 204)
+        self._todo_item(path, self._store().delete, 204)
 
     # --- 할 일 API ---
+
+    def _store(self):
+        """요청한 사용자의 할 일 저장소. 사용자가 없으면 서버 공용 저장소."""
+        _, _, user = self._parse()
+        if user is None:
+            return self.server.todos
+        with self.server.stores_lock:
+            return self.server.user_todos.setdefault(user, TodoStore())
+
+    def _assign(self, query, user):
+        experiment = (query.get("experiment") or [""])[0]
+        if not user or experiment not in experiments.EXPERIMENTS:
+            self._send_json(400, {"error": "user와 올바른 experiment가 필요합니다"})
+            return
+        variant, enrolled = experiments.assign_with_flag(experiment, user)
+        if enrolled:
+            experiments.record_event("exposure", experiment, variant, user)
+        self._send_json(200, {"experiment": experiment, "variant": variant, "enrolled": enrolled})
+
+    def _track(self, user):
+        body = self._read_json()
+        if body is None:
+            return
+        if not user:
+            self._send_json(400, {"error": "user가 필요합니다 (?user= 또는 X-User-Id)"})
+            return
+        props = body.get("props") or {}
+        if not isinstance(props, dict):
+            self._send_json(400, {"error": "props는 JSON 객체여야 합니다"})
+            return
+        try:
+            analytics.track(body.get("event"), user, props, variant=body.get("variant"))
+        except ValueError as exc:
+            self._send_json(400, {"error": str(exc)})
+            return
+        self._send_json(202, {"recorded": body["event"]})
 
     def _list_todos(self, query):
         done = (query.get("done") or [None])[0]
         if done not in (None, "true", "false"):
             self._send_json(400, {"error": "done은 true 또는 false여야 합니다"})
             return
-        todos = self.server.todos.list(done=None if done is None else done == "true")
+        todos = self._store().list(done=None if done is None else done == "true")
         self._send_json(200, {"todos": [todo.to_dict() for todo in todos]})
 
     def _create_todo(self):
@@ -116,7 +162,7 @@ class Handler(BaseHTTPRequestHandler):
         if body is None:
             return
         try:
-            todo = self.server.todos.create(body.get("title"))
+            todo = self._store().create(body.get("title"))
         except ValueError as exc:
             self._send_json(400, {"error": str(exc)})
             return
@@ -209,6 +255,8 @@ class Server(ThreadingHTTPServer):
 def create_server(port, todos=None):
     server = Server(("0.0.0.0", port), Handler)
     server.todos = todos if todos is not None else TodoStore()
+    server.user_todos = {}
+    server.stores_lock = threading.Lock()
     return server
 
 

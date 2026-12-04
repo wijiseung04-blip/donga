@@ -4,7 +4,8 @@
 
 1. 환경 변수 강제값    FLAG_<이름>=on|off          → 모든 사용자에게 같은 값 (킬 스위치)
 2. 대상 사용자 목록    FLAG_<이름>_USERS=a,b       → 목록에 있는 사용자는 켜짐
-3. 점진적 롤아웃 비율  FLAG_<이름>_PERCENT=10       → 사용자 버킷(0~99)이 비율보다 작으면 켜짐
+3. 점진적 롤아웃 비율  FLAG_<이름>_PERCENT=10       → 사용자 버킷(0~99)이 비율보다 작으면 켜짐.
+                                                     비율을 명시하면 버킷 밖 사용자는 꺼짐 (기본값이 켜짐인 플래그도 제한)
 4. 코드에 정의된 기본값
 
 사용자 버킷은 사용자 ID의 해시로 정하므로 같은 사용자는 항상 같은 결과를 받는다.
@@ -34,6 +35,7 @@ FLAGS = {
         Flag("greeting_v2", "새 인사말 형식 (점진적 롤아웃 대상)"),
         Flag("beta_stats", "베타 통계 API /stats (대상 사용자에게만 공개)", users=("tester",)),
         Flag("maintenance_mode", "점검 모드 킬 스위치 (켜면 / 가 503 응답)"),
+        Flag("todo_focus_experiment", "할 일 집중 모드 A/B 실험 (끄면 모두 대조군 A)", default=True),
     )
 }
 
@@ -58,6 +60,11 @@ def _percent(flag):
         return flag.percent
 
 
+def _explicit_percent(name):
+    raw = _env(name, "_PERCENT")
+    return raw is not None and raw.strip().isdigit()
+
+
 def is_enabled(name, user=None):
     """플래그가 이 사용자에게 켜져 있는지 반환한다. user가 없으면 익명 사용자로 본다."""
     flag = FLAGS[name]
@@ -78,6 +85,8 @@ def is_enabled(name, user=None):
         return True
     if user and bucket(f"flag:{name}", user) < percent:
         return True
+    if _explicit_percent(name):
+        return False
 
     return flag.default
 

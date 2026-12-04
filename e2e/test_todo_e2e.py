@@ -85,3 +85,30 @@ def test_scenario_3_delete_and_reload(page: Page, app_url):
     page.get_by_role("button", name="삭제: 남길 일").click()
     expect(page.get_by_text("할 일이 없습니다")).to_be_visible()
     expect(summary(page)).to_have_text("남은 할 일 0개 / 전체 0개")
+
+
+def test_scenario_4_focus_mode_variant(page: Page, focus_url):
+    """실험군(B) 사용자는 진행률과 '지금 할 일'을 보고, 완료할 때마다 다음 할 일로 넘어간다."""
+    page.goto(focus_url)
+    focus = page.get_by_role("region", name="집중 모드")
+    expect(focus).to_be_visible()
+    expect(focus).to_contain_text("할 일을 하나 적어 보세요")
+
+    add_todo(page, "보고서 초안")
+    add_todo(page, "메일 답장")
+    expect(page.locator("#next-todo")).to_have_text("지금 할 일: 보고서 초안")
+    expect(page.locator("#progress-text")).to_have_text("오늘 2개 중 0개 완료 (0%)")
+
+    page.get_by_role("checkbox", name="완료: 보고서 초안").check()
+    expect(page.locator("#next-todo")).to_have_text("지금 할 일: 메일 답장")
+    expect(page.get_by_role("progressbar", name="오늘 진행률")).to_have_attribute("aria-valuenow", "50")
+
+    page.get_by_role("checkbox", name="완료: 메일 답장").check()
+    expect(page.locator("#next-todo")).to_have_text("모두 끝냈어요! 🎉")
+
+
+def test_control_group_has_no_focus_panel(page: Page, app_url):
+    """대조군(A)에는 집중 모드 영역이 보이지 않는다."""
+    page.goto(app_url)
+    add_todo(page, "하나")
+    expect(page.locator("#focus")).to_be_hidden()

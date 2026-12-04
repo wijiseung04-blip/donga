@@ -10,11 +10,12 @@ def clean_env(monkeypatch):
             monkeypatch.delenv(f"FLAG_{name.upper()}{suffix}", raising=False)
 
 
-def test_defaults_are_off():
+def test_default_values():
     assert flags.evaluate_all("someone") == {
         "greeting_v2": False,
         "beta_stats": False,
         "maintenance_mode": False,
+        "todo_focus_experiment": True,   # 실험은 기본으로 실행하고, 끌 때만 FLAG_TODO_FOCUS_EXPERIMENT=off
     }
 
 
@@ -65,3 +66,11 @@ def test_percent_rollout_keeps_earlier_users(monkeypatch):
 def test_invalid_percent_falls_back_to_default(monkeypatch):
     monkeypatch.setenv("FLAG_GREETING_V2_PERCENT", "abc")
     assert not flags.is_enabled("greeting_v2", "user-1")
+
+
+def test_explicit_percent_limits_default_on_flag(monkeypatch):
+    # 기본값이 켜짐인 플래그도 비율을 명시하면 버킷 밖 사용자는 꺼진다
+    monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT_PERCENT", "0")
+    assert flags.is_enabled("todo_focus_experiment", "user-1") is False
+    monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT_PERCENT", "100")
+    assert flags.is_enabled("todo_focus_experiment", "user-1") is True
