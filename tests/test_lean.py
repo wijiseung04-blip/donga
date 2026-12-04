@@ -143,3 +143,53 @@ def test_decision_in_progress_and_empty():
 
 def test_analyze_ab_without_data(tmp_path):
     assert analyze_ab.main(["--data-dir", str(tmp_path), "--out-dir", str(tmp_path)]) == 1
+
+
+# --- 운영 서비스 호출 재시도 ---
+
+class FakeResponse:
+    def __init__(self, status, body):
+        self.status, self.body = status, body
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def fake_urlopen(responses):
+    import io
+    import urllib.error
+
+    def urlopen(request, timeout):
+        status, body = responses.pop(0)
+        if status >= 400:
+            raise urllib.error.HTTPError(request.full_url, status, "err", {}, io.BytesIO(body))
+        return FakeResponse(status, body)
+    return urlopen
+
+
+def test_client_retries_transient_errors(monkeypatch):
+    responses = [(503, b"<html>Service Unavailable</html>"), (429, b"Rate exceeded."), (200, b'{"ok": true}')]
+    monkeypatch.setattr(sim.urllib.request, "urlopen", fake_urlopen(responses))
+    client = sim.Client("http://x", "u1", sleep=lambda s: None)
+    assert client.call("GET", "/todos") == (200, {"ok": True})
+    assert client.retried == 2
+
+
+def test_client_returns_client_errors_without_retry(monkeypatch):
+    monkeypatch.setattr(sim.urllib.request, "urlopen", fake_urlopen([(400, b'{"error": "bad"}')]))
+    client = sim.Client("http://x", "u1", sleep=lambda s: None)
+    assert client.call("POST", "/todos", {"title": " "}) == (400, {"error": "bad"})
+    assert client.retried == 0
+
+
+def test_client_gives_up_after_retries(monkeypatch):
+    monkeypatch.setattr(sim.urllib.request, "urlopen", fake_urlopen([(503, b"<html>")] * sim.Client.RETRIES))
+    client = sim.Client("http://x", "u1", sleep=lambda s: None)
+    assert client.call("GET", "/todos") == (503, {})
+    assert client.retried == sim.Client.RETRIES

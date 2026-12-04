@@ -88,7 +88,7 @@ jobs:
               sleep $((attempt * 10))
             done
             [ "$pushed" = true ] || { echo "::error::${day}일차 데이터를 push하지 못했습니다"; exit 1; }
-            echo "- ${day}일차 완료 ($(date -u +%H:%M UTC))" >> "$GITHUB_STEP_SUMMARY"
+            echo "- ${day}일차 완료 ($(date -u "+%H:%M UTC"))" >> "$GITHUB_STEP_SUMMARY"
           done
           echo "weeks=${weeks[*]}" >> "$GITHUB_OUTPUT"
           [ -f docs/lean/experiment/report.md ] && cat docs/lean/experiment/report.md >> "$GITHUB_STEP_SUMMARY"
