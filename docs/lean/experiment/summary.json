@@ -1,39 +1,39 @@
 {
-  "last_day": 3,
+  "last_day": 4,
   "decision": [
     "진행 중",
-    "3/14일차. 결론은 14일차 이후에 냅니다."
+    "4/14일차. 결론은 14일차 이후에 냅니다."
   ],
   "completion_test": {
-    "a": 0.40592930444697833,
-    "b": 0.4260204081632653,
-    "lift_pp": 2.0091103716286973,
-    "z": 0.9131575770223876,
-    "p": 0.3611596720819597
+    "a": 0.4062049062049062,
+    "b": 0.4357638888888889,
+    "lift_pp": 2.9558982683982715,
+    "z": 1.6595085071692879,
+    "p": 0.09701336783328965
   },
   "retention_test": null,
   "variants": {
     "A": {
-      "users": 69,
-      "visits": 123,
-      "added": 877,
-      "completed": 356,
-      "completion": 0.40592930444697833,
+      "users": 89,
+      "visits": 197,
+      "added": 1386,
+      "completed": 563,
+      "completion": 0.4062049062049062,
       "eligible_d7": 0,
       "retained_d7": 0,
-      "add_failed_rate": 0.044662309368191724,
-      "days_per_user": 1.7826086956521738
+      "add_failed_rate": 0.04083044982698962,
+      "days_per_user": 2.2134831460674156
     },
     "B": {
-      "users": 73,
-      "visits": 133,
-      "added": 1176,
-      "completed": 501,
-      "completion": 0.4260204081632653,
+      "users": 84,
+      "visits": 201,
+      "added": 1728,
+      "completed": 753,
+      "completion": 0.4357638888888889,
       "eligible_d7": 0,
       "retained_d7": 0,
-      "add_failed_rate": 0.045454545454545456,
-      "days_per_user": 1.821917808219178
+      "add_failed_rate": 0.04477611940298507,
+      "days_per_user": 2.392857142857143
     }
   }
 }
