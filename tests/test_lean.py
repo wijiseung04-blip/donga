@@ -193,3 +193,17 @@ def test_client_gives_up_after_retries(monkeypatch):
     client = sim.Client("http://x", "u1", sleep=lambda s: None)
     assert client.call("GET", "/todos") == (503, {})
     assert client.retried == sim.Client.RETRIES
+
+
+def test_segment_analysis_in_report():
+    def persona_events(persona, variant, added, completed):
+        base = {"variant": variant, "persona": persona, "join_day": 1, "user": f"{persona}-{variant}", "sim_day": 14}
+        return ([{**base, "event": "exposure"}] + [{**base, "event": "todo_added"}] * added
+                + [{**base, "event": "todo_completed"}] * completed)
+    events = (persona_events("p08", "A", 100, 20) + persona_events("p08", "B", 100, 45)
+              + persona_events("p04", "A", 100, 50) + persona_events("p04", "B", 100, 48))
+    result = analyze_ab.analyze(events, 14)
+    focus, others = result["segments"]["집중을 원한 사용자"], result["segments"]["그 외 사용자"]
+    assert focus["test"]["lift_pp"] == pytest.approx(25.0) and focus["test"]["p"] < 0.001
+    assert others["test"]["p"] > 0.05
+    assert "## 사전 정의 세그먼트" in analyze_ab.to_markdown(result, "t", {})

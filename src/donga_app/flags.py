@@ -35,7 +35,9 @@ FLAGS = {
         Flag("greeting_v2", "새 인사말 형식 (점진적 롤아웃 대상)"),
         Flag("beta_stats", "베타 통계 API /stats (대상 사용자에게만 공개)", users=("tester",)),
         Flag("maintenance_mode", "점검 모드 킬 스위치 (켜면 / 가 503 응답)"),
-        Flag("todo_focus_experiment", "할 일 집중 모드 A/B 실험 (끄면 모두 대조군 A)", default=True),
+        # 2026-12-07 실험 종료: 전체 효과 없음(결론 보류) → 전체 배포하지 않고 끈다.
+        # 집중을 원한 사용자군 대상 후속 실험에서 FLAG_TODO_FOCUS_EXPERIMENT_USERS로 다시 켠다 (docs/lean/04-decision.md)
+        Flag("todo_focus_experiment", "할 일 집중 모드 A/B 실험 (끄면 모두 대조군 A)"),
     )
 }
 

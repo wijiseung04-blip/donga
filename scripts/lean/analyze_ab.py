@@ -25,6 +25,12 @@ PERSONAS = ROOT / "docs" / "lean" / "personas.json"
 ALPHA = 0.05
 TOTAL_DAYS = 14
 
+# 실험 전에 정한 세그먼트 (docs/lean/01-mvp.md 4절: 사용성 테스트에서 '무엇부터 할지·진행 상황'을 가장 원한 4명)
+SEGMENTS = {
+    "집중을 원한 사용자": {"p02", "p05", "p08", "p10"},
+    "그 외 사용자": {"p01", "p03", "p04", "p06", "p07", "p09"},
+}
+
 
 def load(data_dir, days=None):
     events = []
@@ -103,6 +109,19 @@ def analyze(events, last_day):
             row[v] = {"users": len(members), "completion": done / added if added else None,
                       "days": sum(len(active_days[u]) for u in members) / len(members) if members else None}
         result["personas"][persona] = row
+    result["segments"] = {}
+    for name, members in SEGMENTS.items():
+        seg = [e for e in events if e["persona"] in members]
+        added = {v: sum(1 for e in seg if e["variant"] == v and e["event"] == "todo_added") for v in ("A", "B")}
+        done = {v: sum(1 for e in seg if e["variant"] == v and e["event"] == "todo_completed") for v in ("A", "B")}
+        seg_users = {v: [u for u, info in users.items() if info["persona"] in members and info["variant"] == v]
+                     for v in ("A", "B")}
+        result["segments"][name] = {
+            "test": two_proportion(done["A"], added["A"], done["B"], added["B"]),
+            "users": {v: len(seg_users[v]) for v in ("A", "B")},
+            "days": {v: sum(len(active_days[u]) for u in seg_users[v]) / len(seg_users[v]) if seg_users[v] else None
+                     for v in ("A", "B")},
+        }
     result["decision"] = decide(result)
     return result
 
@@ -169,6 +188,16 @@ def to_markdown(r, title, personas_by_id):
     for day, row in r["daily"].items():
         lines.append(f"| {day} | {row['A']['users']} | {row['B']['users']} "
                      f"| {fmt_pct(row['A']['completion'])} | {fmt_pct(row['B']['completion'])} |")
+    lines += ["", "## 사전 정의 세그먼트", "",
+              "실험 전에 정한 그룹입니다 (사용성 테스트에서 '무엇부터 할지·진행 상황'을 가장 원한 4명의 유형).", "",
+              "| 세그먼트 | 사용자 A/B | A 완료율 | B 완료율 | 차이 | p-value | 활동 일수 A → B |",
+              "|---|---|---|---|---|---|---|"]
+    for name, seg in r.get("segments", {}).items():
+        t, d = seg["test"], seg["days"]
+        if t is None:
+            continue
+        lines.append(f"| {name} | {seg['users']['A']}/{seg['users']['B']} | {fmt_pct(t['a'])} | {fmt_pct(t['b'])} "
+                     f"| {t['lift_pp']:+.1f}%p | {t['p']:.4f} | {d['A']:.1f} → {d['B']:.1f} |")
     lines += ["", "## 페르소나별 (가드레일)", "",
               "| 페르소나 | A 완료율 | B 완료율 | A 활동 일수 | B 활동 일수 |", "|---|---|---|---|---|"]
     for pid, row in r["personas"].items():
