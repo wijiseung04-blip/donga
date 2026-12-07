@@ -7,7 +7,7 @@ Build → Measure → Learn 사이클을 할 일 앱(`/app`)에 적용한 기록
 | 1. MVP 구축과 사용자 10명 테스트 | [01-mvp.md](01-mvp.md) | [페르소나](personas.json) · [생성 프롬프트](personas-prompt.md) · [실행 기록](usability/results.json) · [피드백](usability/feedback.json) · [리포트](usability/report.md) |
 | 2. Feature Flag A/B 테스트 (14일) | [02-ab-test.md](02-ab-test.md) | [일별 데이터](experiment/data/) · [누적 리포트](experiment/report.md) · [주간 리포트](experiment/weekly/) |
 | 3. 실험 백로그·지표 수집·주간 리포트 자동화 | [03-metrics-automation.md](03-metrics-automation.md) | 이슈 템플릿, Actions 워크플로 2개 |
-| 4. Pivot / Persevere 결정 | `04-decision.md` (14일차 이후 작성) | |
+| 4. Pivot / Persevere 결정 | [04-decision.md](04-decision.md) | 실험 이슈 [#95](https://github.com/wijiseung04-blip/donga/issues/95) · 주간 리포트 이슈 [#98](https://github.com/wijiseung04-blip/donga/issues/98) [#99](https://github.com/wijiseung04-blip/donga/issues/99) [#106](https://github.com/wijiseung04-blip/donga/issues/106) |
 
 ## 사이클 요약
 
@@ -18,7 +18,7 @@ Build → Measure → Learn 사이클을 할 일 앱(`/app`)에 적용한 기록
 | **Learn** | 사용성은 검증(성공률 100%), 가치는 기각(NPS -50). "무엇부터 할지"가 가장 큰 요구 |
 | **Build** | 집중 모드(진행률 + 지금 할 일)를 Feature Flag 뒤에 구현 |
 | **Measure** | 사용자 200명 × 14일 A/B 테스트를 운영 서비스에서 자동 실행 |
-| **Learn** | 14일 결과로 Pivot 또는 Persevere 결정 |
+| **Learn** | 전체 효과 없음(+1.2%p, p=0.15), '집중을 원한 사용자'에서만 +5.5%p(p<0.0001) → **Customer Segment Pivot** |
 
 ## 다시 실행하기
 

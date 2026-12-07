@@ -157,6 +157,7 @@ pytest e2e --screenshot only-on-failure   # E2E (브라우저 필요)
 | MVP와 사용자 10명 | LLM 페르소나 10명이 실제 브라우저로 사용, 사용성 ✅ 가치 ❌ → [리포트](docs/lean/usability/report.md) |
 | A/B 테스트 | Feature Flag `todo_focus_experiment`로 집중 모드 실험, 사용자 200명 × 14일 → [누적 리포트](docs/lean/experiment/report.md) |
 | 자동화 | 실험 이슈 템플릿, 일일 지표 수집과 주간 리포트 워크플로 |
+| 결정 | 전체 효과 없음, 집중을 원한 사용자군에서만 효과 → **Customer Segment Pivot** → [결정 기록](docs/lean/04-decision.md) |
 
 ## 배포 (Deployment)
 
