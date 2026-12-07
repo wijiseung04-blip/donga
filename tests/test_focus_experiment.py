@@ -34,7 +34,13 @@ def clean_flag(monkeypatch):
         monkeypatch.delenv(f"FLAG_TODO_FOCUS_EXPERIMENT{suffix}", raising=False)
 
 
-def test_assignment_is_consistent_and_balanced():
+def test_experiment_is_off_by_default_after_conclusion():
+    # 14일 실험 종료 후 기본으로 꺼져 있어 모두 대조군(A)을 본다
+    assert {experiments.assign_with_flag("todo_focus", f"u{i}") for i in range(50)} == {("A", False)}
+
+
+def test_assignment_is_consistent_and_balanced(monkeypatch):
+    monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT", "on")
     users = [f"user-{i}" for i in range(2000)]
     first = [experiments.assign_with_flag("todo_focus", u) for u in users]
     assert first == [experiments.assign_with_flag("todo_focus", u) for u in users]
@@ -43,13 +49,19 @@ def test_assignment_is_consistent_and_balanced():
     assert all(enrolled for _, enrolled in first)
 
 
+def test_target_users_can_reenable_for_segment(monkeypatch):
+    # 후속 세그먼트 실험: 지정한 사용자만 다시 실험에 참여시킨다
+    monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT_USERS", "seg-1,seg-2")
+    assert experiments.assign_with_flag("todo_focus", "seg-1")[1] is True
+    assert experiments.assign_with_flag("todo_focus", "other")[1] is False
+
+
 def test_flag_off_sends_everyone_to_control(monkeypatch):
     monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT", "off")
     assert {experiments.assign_with_flag("todo_focus", f"u{i}") for i in range(50)} == {("A", False)}
 
 
 def test_flag_percent_limits_enrollment(monkeypatch):
-    monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT", "")
     monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT_PERCENT", "20")
     enrolled = sum(experiments.assign_with_flag("todo_focus", f"u{i}")[1] for i in range(3000)) / 3000
     assert 0.16 < enrolled < 0.24
@@ -60,6 +72,7 @@ def test_experiment_without_flag_always_enrolls():
 
 
 def test_assign_endpoint_records_exposure(base_url, tmp_path, monkeypatch):
+    monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT", "on")
     log = tmp_path / "events.jsonl"
     monkeypatch.setenv("EVENT_LOG_PATH", str(log))
     status, body = get(f"{base_url}/assign?experiment=todo_focus&user=u1")

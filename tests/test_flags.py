@@ -15,7 +15,7 @@ def test_default_values():
         "greeting_v2": False,
         "beta_stats": False,
         "maintenance_mode": False,
-        "todo_focus_experiment": True,   # 실험은 기본으로 실행하고, 끌 때만 FLAG_TODO_FOCUS_EXPERIMENT=off
+        "todo_focus_experiment": False,  # 14일 실험 종료 후 꺼 둠 (docs/lean/04-decision.md)
     }
 
 
@@ -70,6 +70,8 @@ def test_invalid_percent_falls_back_to_default(monkeypatch):
 
 def test_explicit_percent_limits_default_on_flag(monkeypatch):
     # 기본값이 켜짐인 플래그도 비율을 명시하면 버킷 밖 사용자는 꺼진다
+    monkeypatch.setitem(flags.FLAGS, "todo_focus_experiment",
+                        flags.Flag("todo_focus_experiment", "테스트용 기본 켜짐", default=True))
     monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT_PERCENT", "0")
     assert flags.is_enabled("todo_focus_experiment", "user-1") is False
     monkeypatch.setenv("FLAG_TODO_FOCUS_EXPERIMENT_PERCENT", "100")
