@@ -44,7 +44,7 @@ jobs:
           npm install --package-lock-only --no-audit --no-fund
           npm audit --json > "$GITHUB_WORKSPACE/npm-audit.json" || true
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
