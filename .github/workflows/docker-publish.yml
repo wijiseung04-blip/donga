@@ -63,7 +63,7 @@ jobs:
 
       - name: Build and push
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           # PR에서는 빌드(테스트 단계 포함)만 하고 레지스트리에는 올리지 않는다
